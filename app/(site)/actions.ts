@@ -34,6 +34,17 @@ export async function saveProfileAction(_: FormState, f: FormData): Promise<Form
   redirect(safeNext(f.get("next") as string | null));
 }
 
+/* Shopping cart: save or unsave a listing. Signed-out visitors get sent to sign in
+   (the card's button links there instead, so this is the backstop). */
+export async function setSavedAction(listingId: string, saved: boolean): Promise<{ saved: boolean } | { signIn: true }> {
+  const viewer = await getViewer();
+  if (!viewer) return { signIn: true };
+  if (typeof listingId !== "string" || !/^[0-9a-f-]{36}$/i.test(listingId)) return { saved: false };
+  const now = await data.setSaved(viewer.netid, listingId, saved === true);
+  revalidatePath("/cart");
+  return { saved: now };
+}
+
 /* Profile photo: changes save immediately, separate from the profile form. */
 export async function setAvatarAction(f: FormData): Promise<{ error?: string }> {
   const user = await requireUser("/profile");

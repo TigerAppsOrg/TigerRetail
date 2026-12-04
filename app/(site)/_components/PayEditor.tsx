@@ -35,7 +35,7 @@ export function PayEditor({ value, onChange }: { value: PayPick[]; onChange: (v:
                 name={`handle:${d.id}`}
                 value={handles[d.id] ?? ""}
                 disabled={!d.needsHandle}
-                placeholder={warn ? `add your ${d.hint}` : d.hint}
+                placeholder={warn ? `Add your ${d.hint.toLowerCase()}` : d.hint}
                 aria-label={`${d.label} details`}
                 onChange={(e) => setHandle(d.id, e.target.value)}
               />

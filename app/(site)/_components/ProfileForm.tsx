@@ -43,12 +43,12 @@ export function ProfileForm({
         <>
           <div className="field">
             <label htmlFor="pf-name">name (how you show up on listings and offers)</label>
-            <input className="inp" id="pf-name" name="displayName" maxLength={40} placeholder="e.g. Raj P." defaultValue={(v?.displayName as string) ?? about.displayName} />
+            <input className="inp" id="pf-name" name="displayName" maxLength={40} placeholder="E.g. Raj P." defaultValue={(v?.displayName as string) ?? about.displayName} />
             {e.displayName && <p className="err">{e.displayName}</p>}
           </div>
           <div className="field">
             <label htmlFor="pf-bio">bio (optional)</label>
-            <input className="inp" id="pf-bio" name="bio" maxLength={160} placeholder="e.g. selling everything before I move out in may" defaultValue={(v?.bio as string) ?? about.bio} />
+            <input className="inp" id="pf-bio" name="bio" maxLength={160} placeholder="E.g. selling everything before I move out in may" defaultValue={(v?.bio as string) ?? about.bio} />
             {e.bio && <p className="err">{e.bio}</p>}
           </div>
           <h3 className="pf-sub">contact + pickup</h3>
@@ -84,7 +84,7 @@ export function ProfileForm({
 
 /* Dorms come straight from Princeton's Buildings layer, so the name always
    matches what the map uses to place your pin. */
-export function BuildingSelect({ defaultValue, error }: { defaultValue: string; error?: string }) {
+export function BuildingSelect({ defaultValue, error, label = "Where you live (your pin on the map)" }: { defaultValue: string; error?: string; label?: string }) {
   const [buildings, setBuildings] = useState<Building[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -113,7 +113,7 @@ export function BuildingSelect({ defaultValue, error }: { defaultValue: string; 
 
   return (
     <div className="field">
-      <label htmlFor="pf-building">where you live (your pin on the map)</label>
+      <label htmlFor="pf-building">{label}</label>
       {loadError ? (
         <p className="err">
           Couldn&rsquo;t load Princeton&rsquo;s building list: {loadError}{" "}
@@ -123,7 +123,7 @@ export function BuildingSelect({ defaultValue, error }: { defaultValue: string; 
         </p>
       ) : (
         <select id="pf-building" name="building" key={buildings ? "loaded" : "loading"} defaultValue={defaultValue} required disabled={!buildings}>
-          <option value="">{buildings ? "pick your building" : "loading buildings…"}</option>
+          <option value="">{buildings ? "Pick your building" : "Loading buildings…"}</option>
           {byCollege.map(([college, names]) => (
             <optgroup key={college} label={college}>
               {names.map((n) => (

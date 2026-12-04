@@ -9,8 +9,27 @@ body {
 }
 
 body {
-  background: #fffcf3;
-  color: #17150f;
+  background: #fefdfa;
+  color: #2b2622;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Brand display fonts. The files live in public/fonts, which is kept out of
+   git: both are licensed fonts (Merchande Print Sans is personal-use only,
+   CC Mr Mamoulian Blather is a Comicraft font) and need commercial licenses
+   before they ship. Without the files, everything falls back to Rubik. */
+@font-face {
+  font-family: "Merchande Print Sans";
+  src: url("/fonts/merchande-print-sans.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mamoulian Blather";
+  src: url("/fonts/mamoulian-blather.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --font-paw: "Merchande Print Sans", var(--font-display), sans-serif;
+  --font-price: "Mamoulian Blather", var(--font-display), sans-serif;
 }

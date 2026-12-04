@@ -10,6 +10,7 @@ import {
   listingsBySeller,
   offersOnListing,
   people,
+  savedIds,
   type Listing,
   type Offer,
   type Person,
@@ -30,6 +31,7 @@ import {
   type ImportSource,
 } from "@/lib/importer/admin";
 import { IMPORT_ACCOUNT, netidFromEmail } from "@/lib/importer/rules";
+import { categoryOf, groupFor, groupHref } from "@/lib/shopGroups";
 import {
   markSoldAction,
   respondToOfferAction,
@@ -39,8 +41,9 @@ import { reviewAction } from "../../admin/actions";
 import { Contact } from "../../_components/Contact";
 import { Gallery } from "../../_components/Gallery";
 import { Icon } from "../../_components/Icon";
-import { ListingCard } from "../../_components/ListingCard";
+import { ListingCard, PriceTag } from "../../_components/ListingCard";
 import { OfferForm } from "../../_components/OfferForm";
+import { SaveButton } from "../../_components/SaveButton";
 
 /* Wireframe V.item. Offers and the contact reveal are ours: the wireframe
    did them in a modal; here they sit on the page. */
@@ -65,7 +68,7 @@ async function ListingView({
   searchParams,
 }: Pick<PageProps<"/listings/[id]">, "params" | "searchParams">) {
   const { id } = await params;
-  const { posted } = await searchParams;
+  const { posted, offer } = await searchParams;
   const [l, viewer] = await Promise.all([getListing(id), getViewer()]);
   if (!l) notFound();
   // imported items waiting for review exist only for admins
@@ -95,24 +98,28 @@ async function ListingView({
         x.id !== l.id &&
         (!unclaimed || x.importSourceId === l.importSourceId),
     )
-    .slice(0, 2);
-  const cat = `/browse?cat=${encodeURIComponent(l.section)}`;
+    .slice(0, 6); // a small row under the listing
+  const place = categoryOf(l);
+  const group = groupFor(place.group);
+  const cat = groupHref(group.id);
 
   return (
     <>
       <div className="crumbbar">
         <div className="crumb">
           <Link className="crumb-link" href={cat}>
-            {l.section}
+            {group.label}
           </Link>{" "}
           /{" "}
-          <Link
-            className="crumb-link"
-            href={`${cat}&sub=${encodeURIComponent(l.sub)}`}
-          >
-            {l.sub}
-          </Link>{" "}
-          / <b>{l.title}</b>
+          {place.label && (
+            <>
+              <Link className="crumb-link" href={groupHref(group.id, place.label)}>
+                {place.label}
+              </Link>{" "}
+              /{" "}
+            </>
+          )}
+          <b>{l.title}</b>
         </div>
         <Link className="tool" href={cat}>
           <Icon name="back" /> back
@@ -138,7 +145,9 @@ async function ListingView({
               className="row"
               style={{ display: "flex", gap: 10, alignItems: "center" }}
             >
-              <div className="price">{formatCents(l.priceCents)}</div>
+              <div className="price">
+                <PriceTag cents={l.priceCents} size="lg" />
+              </div>
               {l.status === "sold" && (
                 <span className="chip chip-sold">sold</span>
               )}
@@ -211,6 +220,7 @@ async function ListingView({
                 offers={offers}
                 viewer={viewer}
                 seller={seller}
+                startOffer={offer === "1"}
               />
             )}
             {canEditListing(l, viewer?.netid, isAdmin(viewer?.netid)) && (
@@ -246,7 +256,7 @@ async function ListingView({
           </div>
         </div>
         <div className="rail">
-          <h3>{unclaimed ? "more from this sale" : "more from this seller"}</h3>
+          <h3 className="rail-title">{unclaimed ? "more from this sale" : "more from this seller"}</h3>
           {more.length ? (
             <div className="grid">
               {more.map((x) => (
@@ -272,23 +282,29 @@ async function BuyerPanel({
   offers,
   viewer,
   seller,
+  startOffer,
 }: {
   listing: Listing;
   offers: Offer[];
   viewer: User | null;
   seller: Person;
+  startOffer: boolean; // came from a card's MAKE OFFER: open the offer panel
 }) {
   if (!viewer) {
     return (
-      <Link
-        className="btn btn-primary btn-block"
-        href={`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`}
-        style={{ marginTop: 6 }}
-      >
-        sign in to make an offer or message the seller
-      </Link>
+      <>
+        <Link
+          className="btn btn-primary btn-block"
+          href={`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`}
+          style={{ marginTop: 6 }}
+        >
+          sign in to make an offer or message the seller
+        </Link>
+        {listing.status === "active" && <SaveButton listingId={listing.id} saved={false} signedIn={false} variant="wide" />}
+      </>
     );
   }
+  const inCart = (await savedIds(viewer.netid, [listing.id])).has(listing.id);
   const mine = offers.find((o) => o.buyerNetid === viewer.netid);
   if (
     mine?.status === "accepted" &&
@@ -302,7 +318,7 @@ async function BuyerPanel({
       <>
         <div className="note" style={{ margin: "6px 0 0" }}>
           {personLabel(seller)} accepted your {formatCents(mine.amountCents)}{" "}
-          offer. reach out to set up pickup.
+          offer. Reach out to set up pickup.
         </div>
         <Contact
           role="seller"
@@ -351,8 +367,10 @@ async function BuyerPanel({
           listingId={listing.id}
           askingCents={listing.priceCents}
           label={mine ? "update your offer" : "make an offer"}
+          startOpen={startOffer}
         />
       )}
+      {listing.status === "active" && <SaveButton listingId={listing.id} saved={inCart} signedIn variant="wide" />}
       {listing.status === "active" && (
         <MessageButton listingId={listing.id} label="message seller" />
       )}
@@ -506,7 +524,7 @@ async function ImportedPanel({
       {listing.status === "review" && (
         <>
           <span>
-            <b>waiting for review</b> &mdash; only admins can see this. it&rsquo;s exactly what buyers will see once approved.
+            <b>waiting for review</b> &mdash; only admins can see this. It&rsquo;s exactly what buyers will see once approved.
           </span>
           <form action={reviewAction} style={{ display: "flex", gap: 8 }}>
             <input type="hidden" name="id" value={listing.id} />
@@ -522,7 +540,7 @@ async function ImportedPanel({
       )}
       <span>
         this came from a sale posted to the listserv
-        {source.authorName ? ` by ${source.authorName}` : ""}. they
+        {source.authorName ? ` by ${source.authorName}` : ""}. They
         haven&rsquo;t joined yet{c ? ", so here's how their post says to reach them" : ""}.
       </span>
       {c ? (

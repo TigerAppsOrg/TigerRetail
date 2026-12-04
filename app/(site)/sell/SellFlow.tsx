@@ -19,18 +19,18 @@ import {
   LENGTHS,
   NUM_SIZES,
   OCCASIONS,
-  SECTIONS,
+  PAYMENTS,
   SHOE_SCALES,
   SHOE_SIZES,
   WAISTS,
   blankSizing,
   defaultSystem,
   guessCategory,
-  subsOf,
   type SizeSystem,
   type Sizing,
 } from "@/lib/catalog";
 import type { Section } from "@/components/campus-map/types";
+import { SHOP_GROUPS, groupFor, sellTypes, type GroupId } from "@/lib/shopGroups";
 import { MAX_PHOTOS, formatPhone, isBlankItem, parseContact, parseDollars, parseItem, type ContactChoice, type ItemDraft } from "@/lib/rules";
 import { publishBatchAction } from "../actions";
 import { downscale } from "../_components/downscale";
@@ -218,7 +218,7 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
         <StepBar n={2} />
         <div style={{ display: "grid", placeItems: "center", padding: "30px 0 10px" }}>
           <div className="btn btn-outline" style={{ cursor: "default", gap: 10, padding: "14px 26px", fontSize: 17 }}>
-            <Icon name="party" /> congrats! your listing{published.length > 1 ? "s are" : " is"} now live.
+            <Icon name="party" /> Congrats! Your listing{published.length > 1 ? "s are" : " is"} now live.
           </div>
         </div>
         <p className="sub" style={{ textAlign: "center", margin: "14px auto 0" }}>
@@ -242,31 +242,31 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
           >
-            <Icon name="plus" /> sell more
+            <Icon name="plus" /> Sell more
           </button>
         </div>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", padding: "0 0 80px", flexWrap: "wrap" }}>
           <Link className="btn btn-ghost" href="/me">
-            see my listings
+            See my listings
           </Link>
           <Link className="btn btn-ghost" href="/">
-            back to browsing
+            Back to browsing
           </Link>
         </div>
       </div>
     );
   }
 
-  const payList = contact.payments.map((p) => p.id).join(" · ") || "no payment method";
+  const payList = contact.payments.map((p) => PAYMENTS.find((d) => d.id === p.id)?.label ?? p.id).join(" · ") || "No payment method";
   const phone = contact.phoneMode === "none" ? null : contact.phoneMode === "alt" ? contact.altPhone : defaults.phone ? formatPhone(defaults.phone) : null;
   const email = contact.emailMode === "alt" ? contact.altEmail : defaults.email;
-  const pickup = contact.pickup.trim() || (defaults.building ? `pickup at ${defaults.building}` : "");
+  const pickup = contact.pickup.trim() || (defaults.building ? `Pickup at ${defaults.building}` : "");
 
   return (
     <div className="wrap">
       <StepBar n={1} />
-      <h1 className="q">what are you selling?</h1>
-      <p className="q-sub">start with photos &mdash; one item or a whole pile. name, price and category are all you need.</p>
+      <h1 className="q">What are you selling?</h1>
+      <p className="q-sub">Start with photos &mdash; one item or a whole pile. Name, price and category are all you need.</p>
       {formError && (
         <div className="errbox" role="alert" style={{ maxWidth: 640, margin: "0 auto 18px" }}>
           {formError}
@@ -303,9 +303,9 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
         }}
       >
         <Icon name="up" />
-        <b>{adding ? "adding photos…" : items.length ? "add another item — drop or tap for photos" : "drop photos here or tap to pick them"}</b>
+        <b>{adding ? "Adding photos…" : items.length ? "Add another item — drop or tap for photos" : "Drop photos here or tap to pick them"}</b>
         <span className="sub" style={{ color: "inherit", margin: 0 }}>
-          each photo becomes an item card; drop more onto a card for extra angles
+          Each photo becomes an item card. Drop more onto a card for extra angles.
         </span>
       </div>
       <input
@@ -323,9 +323,9 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
       {dropError && <p className="err">{dropError}</p>}
       {items.length === 0 && (
         <p className="sub" style={{ textAlign: "center", margin: "12px auto 0" }}>
-          no photos yet?{" "}
+          No photos yet?{" "}
           <button className="link-act" onClick={() => setItems([blankItem()])}>
-            start a card without one
+            Start a card without one
           </button>
         </p>
       )}
@@ -343,26 +343,26 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
                   if (r.ok) setEditContact(false);
                 }}
               >
-                done
+                Done
               </button>
             </div>
           </div>
         ) : (
           <div className="contactline">
             <span>
-              buyers reach you at <b>{email}</b>
+              Buyers reach you at <b className="keep-case">{email}</b>
               {phone ? ` · ${phone}` : ""} · {payList}
               {pickup ? ` · ${pickup}` : ""}
             </span>
             <button className="link-act" onClick={() => setEditContact(true)}>
-              change
+              Change
             </button>
           </div>
         )}
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14 }}>
-          {!ready && items.length > 0 && <span className="sub" style={{ margin: 0 }}>give an item a photo, a name and a price above $0 to publish.</span>}
+          {!ready && items.length > 0 && <span className="sub" style={{ margin: 0 }}>Give an item a photo, a name and a price above $0 to publish.</span>}
           <button className="btn btn-primary" disabled={!ready || pending} onClick={publish}>
-            {pending ? "publishing…" : `publish listing${filled.length > 1 ? "s" : ""}`}
+            {pending ? "Publishing…" : `Publish listing${filled.length > 1 ? "s" : ""}`}
           </button>
         </div>
       </div>
@@ -371,7 +371,7 @@ export function SellFlow({ defaults }: { defaults: SellDefaults }) {
 }
 
 function StepBar({ n }: { n: number }) {
-  const names = ["photos + details", "live"];
+  const names = ["Photos + details", "Live"];
   return (
     <div className="steps" style={{ justifyContent: "center" }}>
       {names.map((nm, i) => {
@@ -406,21 +406,21 @@ function ContactEditor({
   const set = (p: Partial<ContactChoice>) => setContact({ ...c, ...p });
   return (
     <>
-      <h3 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>how buyers reach you about these listings</h3>
+      <h3 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>How buyers reach you about these listings</h3>
       <div className="two">
         <div className="blk">
-          <h3>email</h3>
+          <h3>Email</h3>
           <label className="opt">
             <input type="radio" name="em" checked={c.emailMode === "default"} onChange={() => set({ emailMode: "default" })} />
             <span className="opt-l">
-              <span>use my default</span>
+              <span>Use my default</span>
               <span className="strong">{defaults.email}</span>
             </span>
           </label>
           <label className="opt">
             <input type="radio" name="em" checked={c.emailMode === "alt"} onChange={() => set({ emailMode: "alt" })} />
             <span className="opt-l">
-              <span>use a different email</span>
+              <span>Use a different email</span>
             </span>
           </label>
           {c.emailMode === "alt" && (
@@ -429,23 +429,23 @@ function ContactEditor({
           {errors.email && <p className="err">{errors.email}</p>}
         </div>
         <div className="blk">
-          <h3>phone number</h3>
+          <h3>Phone number</h3>
           {defaults.phone && (
             <label className="opt">
               <input type="radio" name="ph" checked={c.phoneMode === "default"} onChange={() => set({ phoneMode: "default" })} />
               <span className="opt-l">
-                <span>use my default</span>
+                <span>Use my default</span>
                 <span className="strong">{formatPhone(defaults.phone)}</span>
               </span>
               <Link className="opt-r" href="/profile">
-                change default
+                Change default
               </Link>
             </label>
           )}
           <label className="opt">
             <input type="radio" name="ph" checked={c.phoneMode === "alt"} onChange={() => set({ phoneMode: "alt" })} />
             <span className="opt-l">
-              <span>use a different number</span>
+              <span>Use a different number</span>
             </span>
           </label>
           {c.phoneMode === "alt" && (
@@ -454,39 +454,43 @@ function ContactEditor({
           <label className="opt">
             <input type="radio" name="ph" checked={c.phoneMode === "none"} onChange={() => set({ phoneMode: "none" })} />
             <span className="opt-l">
-              <span>don&rsquo;t use my number</span>
+              <span>Don&rsquo;t use my number</span>
             </span>
           </label>
           {errors.phone && <p className="err">{errors.phone}</p>}
         </div>
       </div>
       <div>
-        <h3 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 6px" }}>pickup/try-on instructions</h3>
+        <h3 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 6px" }}>Pickup/try-on instructions</h3>
         <textarea
           className="inp"
           value={c.pickup}
           aria-label="pickup and try-on instructions"
-          placeholder={`e.g. ${defaults.building ? defaults.building.toLowerCase() : "forbes college"}, i can meet at the entrance most evenings`}
+          placeholder={`E.g. ${defaults.building ?? "Forbes College"}, I can meet at the entrance most evenings`}
           onChange={(e) => set({ pickup: e.target.value })}
         />
         {errors.pickup && <p className="err">{errors.pickup}</p>}
       </div>
       <div style={{ maxWidth: 540 }}>
-        <h3 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 6px" }}>payment methods you take</h3>
+        <h3 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 6px" }}>Payment methods you take</h3>
         <PayEditor value={c.payments} onChange={(payments) => set({ payments })} />
         {errors.payments && <p className="err">{errors.payments}</p>}
         <p className="sub" style={{ marginTop: 8, fontSize: 12.5 }}>
-          whatever you tick here is saved as your default for next time.
+          Whatever you tick here is saved as your default for next time.
         </p>
       </div>
     </>
   );
 }
 
+const capFirst = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
+// the sell menu's categories: the nav's, without ALL
+const SELL_GROUPS = SHOP_GROUPS.filter((g) => g.id !== "all");
+
 const opts = (list: readonly string[]) =>
   list.map((v) => (
     <option key={v} value={v}>
-      {v}
+      {v.charAt(0).toUpperCase() + v.slice(1)}
     </option>
   ));
 
@@ -510,6 +514,9 @@ export function ItemEditor({
   const [adding, setAdding] = useState(false);
   const [over, setOver] = useState(false);
   const apparel = APPAREL.has(it.section);
+  const group = groupFor(it.section).id; // which nav category this item sits under
+  const types = sellTypes(group);
+  const offList = !types.some((t) => t.section === it.section && t.sub === it.sub);
 
   const category = (section: Section, sub: string, touched: boolean, guessedFrom: string | null = null) =>
     patch({
@@ -523,10 +530,17 @@ export function ItemEditor({
 
   /* naming the item guesses its category until the seller picks one */
   const setTitle = (title: string) => {
-    const g = it.categoryTouched ? null : guessCategory(title);
+    let g = it.categoryTouched ? null : guessCategory(title);
+    // the sell menu has no "special occasions": a formal or lawnparties piece is
+    // Clothes (a dress or a top), with the occasion filled in instead
+    let occasion: string | null = null;
+    if (g && g.section === "special occasions") {
+      occasion = g.sub;
+      g = { ...g, section: "clothing", sub: /dress|gown|romper|jumpsuit/i.test(title) ? "dresses/rompers" : "tops" };
+    }
     if (g && (g.section !== it.section || g.sub !== it.sub)) {
       // a different category: its size controls start fresh
-      patch({ title, section: g.section, sub: g.sub, guessedFrom: g.word, sizing: blankSizing(defaultSystem(g.section, g.sub, title)), tryOn: APPAREL.has(g.section) ? it.tryOn : false });
+      patch({ title, section: g.section, sub: g.sub, guessedFrom: g.word, sizing: blankSizing(defaultSystem(g.section, g.sub, title)), tryOn: APPAREL.has(g.section) ? it.tryOn : false, ...(occasion ? { occasion } : {}) });
     } else if (g) {
       patch({ title, guessedFrom: g.word }); // same category: keep the size already picked
     } else if (!it.categoryTouched) {
@@ -571,10 +585,10 @@ export function ItemEditor({
     >
       <div className="itemhead">
         <span className="n">{idx + 1}</span>
-        <span>{it.title.trim() || "new item"}</span>
+        <span>{it.title.trim() || "New item"}</span>
         {remove && (
           <button className="rm" onClick={remove}>
-            remove
+            Remove
           </button>
         )}
       </div>
@@ -595,7 +609,7 @@ export function ItemEditor({
           {it.photos.length < MAX_PHOTOS && (
             <button className="addshot" onClick={() => fileRef.current?.click()} disabled={adding}>
               <Icon name="up" />
-              <span>{adding ? "adding…" : "add photo"}</span>
+              <span>{adding ? "Adding…" : "Add photo"}</span>
             </button>
           )}
         </div>
@@ -611,14 +625,14 @@ export function ItemEditor({
             e.target.value = "";
           }}
         />
-        <p className="galnote">{it.photos.length ? "first photo is the cover buyers see." : "add at least one photo."}</p>
+        <p className="galnote">{it.photos.length ? "First photo is the cover buyers see." : "Add at least one photo."}</p>
         {(photoError || errors.photos) && <p className="err">{photoError ?? errors.photos}</p>}
       </div>
       <div className="itembody">
         <input
           className={`titleline ${it.title.trim() ? "" : "needed"}`}
           value={it.title}
-          placeholder="what is it?"
+          placeholder="What is it?"
           aria-label="item name"
           maxLength={120}
           onChange={(e) => setTitle(e.target.value)}
@@ -630,7 +644,7 @@ export function ItemEditor({
             className={priceOk(it.price) ? "" : "needed"}
             value={it.price}
             inputMode="decimal"
-            placeholder="how much?"
+            placeholder="How much?"
             aria-label="price"
             onChange={(e) => patch({ price: e.target.value })}
           />
@@ -639,17 +653,45 @@ export function ItemEditor({
         {errors.price && <p className="err">{errors.price}</p>}
         <div className="fieldgrid">
           <div className="frow">
-            <label>category</label>
-            <select aria-label="category" value={it.section} onChange={(e) => category(e.target.value as Section, subsOf(e.target.value)[0], true)}>
-              {opts(SECTIONS.map(([s]) => s))}
+            <label>Category</label>
+            {/* the nav's own categories (Clothes, Dorm, School, Misc), then that
+                category's types, exactly as the browse sidebar lists them */}
+            <select
+              aria-label="category"
+              value={group}
+              onChange={(e) => {
+                const t = sellTypes(e.target.value as GroupId)[0];
+                category(t.section, t.sub, true);
+              }}
+            >
+              {SELL_GROUPS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {capFirst(g.label.replace(/\.$/, ""))}
+                </option>
+              ))}
             </select>
-            <select aria-label="subcategory" value={it.sub} onChange={(e) => category(it.section, e.target.value, true)}>
-              {opts(subsOf(it.section))}
-            </select>
+            {types.length > 1 || offList ? (
+              <select
+                aria-label="type"
+                value={`${it.section}|${it.sub}`}
+                onChange={(e) => {
+                  const [s, sub] = e.target.value.split("|");
+                  category(s as Section, sub, true);
+                }}
+              >
+                {/* an older listing filed under a type the menu no longer offers keeps it */}
+                {offList && <option value={`${it.section}|${it.sub}`}>{capFirst(it.sub)}</option>}
+                {types.map((t) => (
+                  <option key={`${t.section}|${t.sub}`} value={`${t.section}|${t.sub}`}>
+                    {capFirst(t.label)}
+                  </option>
+                ))}
+              </select>
+            ) : null}
           </div>
           {z.system === "shoe" && (
             <div className="frow">
-              <label>shoe size</label>
+              <label>Shoe size</label>
               <select aria-label="shoe size" value={z.shoe} style={{ maxWidth: 86 }} onChange={(e) => sz({ shoe: e.target.value })}>
                 {opts(SHOE_SIZES)}
               </select>
@@ -660,7 +702,7 @@ export function ItemEditor({
           )}
           {z.system === "waist" && (
             <div className="frow">
-              <label>size</label>
+              <label>Size</label>
               <select aria-label="waist" value={z.waist} style={{ maxWidth: 74 }} onChange={(e) => sz({ waist: e.target.value })}>
                 {opts(WAISTS)}
               </select>
@@ -672,19 +714,19 @@ export function ItemEditor({
                 {opts(FITS)}
               </select>
               <button className="btn btn-ghost" style={{ fontSize: 12, padding: "2px 6px" }} onClick={() => swap("alpha")}>
-                use s/m/l
+                Use S/M/L
               </button>
             </div>
           )}
           {z.system === "alpha" && (
             <div className="frow">
-              <label>size</label>
+              <label>Size</label>
               <select aria-label="size" value={z.alpha} onChange={(e) => sz({ alpha: e.target.value })}>
                 {opts([...ALPHA_SIZES, ...NUM_SIZES])}
               </select>
               {it.sub === "bottoms" && (
                 <button className="btn btn-ghost" style={{ fontSize: 12, padding: "2px 6px" }} onClick={() => swap("waist")}>
-                  use waist × length
+                  Use waist × length
                 </button>
               )}
             </div>
@@ -701,41 +743,41 @@ export function ItemEditor({
           <span style={{ display: "inline-flex", transform: it.showDetails ? "rotate(180deg)" : undefined }}>
             <Icon name="down" />
           </span>
-          {it.showDetails ? "hide details" : `add details (optional) — condition, brand, occasion${apparel ? ", department, try-on" : ""}, description`}
+          {it.showDetails ? "Hide details" : `Add details (optional) — condition, brand, occasion${apparel ? ", department, try-on" : ""}, description`}
         </button>
         {it.showDetails && (
           <div style={{ marginTop: 12 }}>
             <div className="fieldgrid">
               <div className="frow">
-                <label>condition</label>
+                <label>Condition</label>
                 <select aria-label="condition" value={it.condition} onChange={(e) => patch({ condition: e.target.value })}>
                   {/* an imported item can be "not stated" until its seller says */}
                   {opts(it.condition === "not stated" ? ["not stated", ...CONDITIONS] : CONDITIONS)}
                 </select>
               </div>
               <div className="frow">
-                <label>occasion</label>
+                <label>Occasion</label>
                 <select aria-label="occasion" value={it.occasion} onChange={(e) => patch({ occasion: e.target.value })}>
                   {opts(OCCASIONS)}
                 </select>
               </div>
               {apparel && (
                 <div className="frow">
-                  <label>department</label>
+                  <label>Department</label>
                   <select aria-label="department" value={it.dept} onChange={(e) => patch({ dept: e.target.value })}>
                     {opts(APPAREL_DEPTS)}
                   </select>
                 </div>
               )}
-              <div className="frow" style={{ alignItems: "flex-start" }}>
-                <label style={{ paddingTop: 4 }}>brand</label>
+              <div className="frow">
+                <label>Brand</label>
                 <div className="brandwrap">
-                  <input type="text" value={it.brand} placeholder="start typing…" aria-label="brand" maxLength={60} onChange={(e) => patch({ brand: e.target.value })} />
+                  <input type="text" value={it.brand} placeholder="Start typing…" aria-label="brand" maxLength={60} onChange={(e) => patch({ brand: e.target.value })} />
                 </div>
               </div>
               {apparel && (
                 <div className="frow">
-                  <label>allow try-on requests</label>
+                  <label>Allow try-on requests</label>
                   <button
                     className={`sw ${it.tryOn ? "on" : ""}`}
                     role="switch"
@@ -749,7 +791,7 @@ export function ItemEditor({
             {(errors.condition || errors.occasion || errors.dept || errors.brand) && (
               <p className="err">{[errors.condition, errors.occasion, errors.dept, errors.brand].filter(Boolean).join(" ")}</p>
             )}
-            <textarea className="inp" value={it.desc} placeholder="add a description" aria-label="description" maxLength={2000} onChange={(e) => patch({ desc: e.target.value })} />
+            <textarea className="inp" value={it.desc} placeholder="Add a description" aria-label="description" maxLength={2000} onChange={(e) => patch({ desc: e.target.value })} />
             {errors.desc && <p className="err">{errors.desc}</p>}
           </div>
         )}

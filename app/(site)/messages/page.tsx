@@ -33,7 +33,7 @@ async function Inbox() {
   if (!rows.length) {
     return (
       <div className="empty" style={{ marginTop: 18 }}>
-        no messages yet. choose <Link href="/messages/new">new message</Link> to start a conversation.
+        No messages yet. Choose <Link href="/messages/new">new message</Link> to start a conversation.
       </div>
     );
   }

@@ -27,7 +27,7 @@ async function Edit({ params }: { params: PageProps<"/listings/[id]/edit">["para
   return (
     <>
       <h1 className="q">edit listing</h1>
-      <p className="q-sub">change anything, then save. photos: drag new ones in, remove any; the first is the cover.</p>
+      <p className="q-sub">Change anything, then save. Photos: drag new ones in, remove any; the first is the cover.</p>
       <EditListing
         listing={{
           id: l.id,

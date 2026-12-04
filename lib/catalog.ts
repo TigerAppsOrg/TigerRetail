@@ -127,11 +127,11 @@ export function cleanSizing(raw: unknown, section: string, sub: string): Sizing 
 
 /* ---- payment methods ---- */
 export const PAYMENTS = [
-  { id: "zelle", label: "zelle", hint: "phone or email", needsHandle: true },
-  { id: "venmo", label: "venmo", hint: "@handle", needsHandle: true },
-  { id: "cash", label: "cash", hint: "in person — nothing to add", needsHandle: false },
-  { id: "apple pay", label: "apple pay", hint: "phone number", needsHandle: true },
-  { id: "other", label: "other", hint: "e.g. cashapp $tiger", needsHandle: true },
+  { id: "zelle", label: "Zelle", hint: "Phone or email", needsHandle: true },
+  { id: "venmo", label: "Venmo", hint: "@handle", needsHandle: true },
+  { id: "cash", label: "Cash", hint: "In person — nothing to add", needsHandle: false },
+  { id: "apple pay", label: "Apple Pay", hint: "Phone number", needsHandle: true },
+  { id: "other", label: "Other", hint: "E.g. Cash App $tiger", needsHandle: true },
 ] as const;
 export type PaymentId = (typeof PAYMENTS)[number]["id"];
 export interface Payment {
@@ -151,12 +151,15 @@ export const inBand = (dollars: number, band: string) =>
   band === "u15" ? dollars < 15 : band === "15-30" ? dollars >= 15 && dollars < 30 : band === "30-50" ? dollars >= 30 && dollars < 50 : dollars >= 50;
 
 export const SORTS: [string, string][] = [
-  ["recency", "newest first"],
-  ["price-asc", "price: low to high"],
-  ["price-desc", "price: high to low"],
+  ["recency", "Newest"],
+  ["price-asc", "Low to high"],
+  ["price-desc", "High to low"],
 ];
 
-export const FACETS = ["size", "brand", "price", "condition", "occasion"] as const;
+/* the colour a seller picks for an item (optional; older listings have none) */
+export const COLORS = ["black", "white", "gray", "cream", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", "multi"] as const;
+
+export const FACETS = ["size", "brand", "price", "condition", "occasion", "color"] as const;
 export type Facet = (typeof FACETS)[number];
 export type Filters = Record<Facet, string[]> & { sort: string };
 
@@ -166,6 +169,7 @@ export interface Browsable {
   brand: string;
   condition: string;
   occasion: string;
+  color: string;
   createdAt: string;
 }
 
@@ -176,6 +180,7 @@ export function applyFilters<T extends Browsable>(list: T[], f: Filters): T[] {
   if (f.price.length) r = r.filter((l) => f.price.some((b) => inBand(l.priceCents / 100, b)));
   if (f.condition.length) r = r.filter((l) => f.condition.includes(l.condition));
   if (f.occasion.length) r = r.filter((l) => f.occasion.includes(l.occasion));
+  if (f.color.length) r = r.filter((l) => f.color.includes(l.color));
   return r;
 }
 
@@ -201,6 +206,8 @@ export function facetOptions(base: Browsable[], f: Filters): Partial<Record<Face
   if (useful(conds, "condition")) out.condition = conds;
   const occ = uniq((l) => l.occasion).filter((o) => o !== "none").sort();
   if (useful(occ, "occasion")) out.occasion = occ;
+  const colors = COLORS.filter((c) => base.some((l) => l.color === c));
+  if (useful(colors, "color")) out.color = colors;
   return out;
 }
 
@@ -211,7 +218,7 @@ export function filtersFromParams(q: Record<string, string | string[] | undefine
     return (Array.isArray(v) ? v : v ? [v] : []).filter((x) => x && x !== "all");
   };
   const sort = typeof q.sort === "string" && SORTS.some(([k]) => k === q.sort) ? q.sort : "recency";
-  return { size: list("size"), brand: list("brand"), price: list("price"), condition: list("condition"), occasion: list("occasion"), sort };
+  return { size: list("size"), brand: list("brand"), price: list("price"), condition: list("condition"), occasion: list("occasion"), color: list("color"), sort };
 }
 export const activeCount = (f: Filters) => FACETS.reduce((n, k) => n + f[k].length, 0);
 
@@ -220,9 +227,12 @@ export const activeCount = (f: Filters) => FACETS.reduce((n, k) => n + f[k].leng
    "desk lamp", "formal dress") sit above the general words they contain. */
 const GUESS: [RegExp, Section, string][] = [
   [/\blab (coat|goggles|gear)\b|\bgoggles\b/, "school supplies", "lab gear"],
-  [/\b(moving (bags?|boxes)|storage (bags?|bins?|boxes)|boxes)\b/, "dorm", "essentials"],
-  [/\b(lamp|bedding|sheets?|pillows?|comforter|duvet|towels?|caddy|bins?|hangers?|fan|mattress|kettle|hamper)\b/, "dorm", "essentials"],
-  [/\b(string lights|lights|posters?|tapestry|mirror|plants?|rug|corkboard|frames?|decor|vase)\b/, "dorm", "decoration"],
+  [/\b(moving (bags?|boxes)|storage (bags?|bins?|boxes)|boxes|bins?|drawers?)\b/, "dorm", "storage"],
+  [/\b(lamp|desk lamp|string lights|lights|led strip|fairy lights)\b/, "dorm", "lighting"],
+  [/\b(bedding|sheets?|pillows?|comforter|duvet|mattress( topper)?|blanket)\b/, "dorm", "bedding"],
+  [/\b(kettle|microwave|toaster|mini ?fridge|coffee maker|mugs?|plates?|pots?|pans?)\b/, "dorm", "kitchen"],
+  [/\b(towels?|caddy|hangers?|fan|hamper)\b/, "dorm", "essentials"],
+  [/\b(posters?|tapestry|mirror|plants?|rug|corkboard|frames?|decor|vase)\b/, "dorm", "wall decor"],
   [/\b(organi[sz]er|planner|notebooks?|pens?|binders?|stand|stationery)\b/, "school supplies", "stationery"],
   [/\b(textbook|book|reader|edition)\b/, "school supplies", "textbooks"],
   [/\b(calculator|ti-?84|monitor|laptop|ipad|tablet|headphones|earbuds|speaker|charger|keyboard|mouse)\b/, "school supplies", "electronics"],
