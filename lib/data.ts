@@ -33,6 +33,7 @@ import {
   type OfferStatus,
   type ProfileInput,
 } from "./rules";
+import { inCategory, type CategoryOption } from "./shopGroups";
 import { cleanMessage, isParticipant, isUnread, startBlocker, type ConversationState } from "./messaging";
 
 /* How someone shows up to others: name, photo. Safe to show anyone. */
@@ -49,6 +50,8 @@ export interface User extends Person {
   payments: Payment[];
   building: string | null;
   roomDirections: string | null;
+  showPhone: boolean; // on their public profile
+  showBuilding: boolean;
   onboarded: boolean;
 }
 
@@ -67,6 +70,7 @@ export interface Listing {
   brand: string;
   condition: Condition;
   occasion: Occasion;
+  color: string; // "" when the seller didn't pick one
   size: string;
   sizeFacet: string;
   sizing: Sizing; // what the size picker edits
@@ -115,6 +119,8 @@ const toUser = (r: Row): User => ({
   payments: r.payments as Payment[],
   building: r.building as string | null,
   roomDirections: r.room_directions as string | null,
+  showPhone: (r.show_phone as boolean | undefined) ?? false,
+  showBuilding: (r.show_building as boolean | undefined) ?? true,
   onboarded: r.onboarded_at !== null,
 });
 const toListing = (r: Row): Listing => ({
@@ -129,6 +135,7 @@ const toListing = (r: Row): Listing => ({
   brand: r.brand as string,
   condition: r.condition as Condition,
   occasion: r.occasion as Occasion,
+  color: (r.color as string | null | undefined) ?? "",
   size: r.size as string,
   sizeFacet: r.size_facet as string,
   sizing: r.sizing as Sizing,
@@ -205,6 +212,7 @@ export async function saveProfile(netid: string, p: ProfileInput) {
     building: p.building,
     room_directions: p.roomDirections || null,
     ...(p.about ? { display_name: p.about.displayName, bio: p.about.bio } : {}),
+    ...(p.visibility ? { show_phone: p.visibility.showPhone, show_building: p.visibility.showBuilding } : {}),
     ...(existing?.onboarded ? {} : { onboarded_at: new Date().toISOString() }),
   };
   await step("save profile", () => sql()`update users set ${sql()(patch)} where netid = ${netid}`);
@@ -225,8 +233,10 @@ export async function recentListings(limit = 60): Promise<Listing[]> {
 }
 
 export interface BrowseQuery {
-  section?: string;
-  subs?: string[]; // any of these subcategories (empty = the whole section)
+  sections?: string[]; // the shop group's sections (empty = everything)
+  categories?: CategoryOption[]; // any of these sidebar categories (empty = the whole group)
+  tab?: "all" | "new" | "foryou";
+  viewer?: string | null; // the signed-in netid, for "for you"
   dept: string;
   q?: string;
   filters: Filters;
@@ -240,23 +250,28 @@ export interface BrowseResult {
   activeFilters: number;
 }
 
-/* Home and browse. Section/sub narrow in SQL; department, search and the
-   filter rail run in lib/catalog (the wireframe's rules, unit tested).
+/* Browse. The shop group's sections narrow in SQL; categories, department,
+   search, the tabs and the sidebar filters run here and in lib/catalog.
    Fine up to a few thousand live listings; past that, move them into SQL. */
 const BROWSE_CAP = 2000;
+const NEW_DAYS = 7;
 export async function browse(qry: BrowseQuery): Promise<BrowseResult> {
   const q0 = sql();
   const rows = await step("browse", () => q0<Row[]>`
     select * from listings
     where status = 'active'
-      ${qry.section ? q0`and section = ${qry.section}` : q0``}
-      ${qry.section && qry.subs?.length ? q0`and sub in ${q0(qry.subs)}` : q0``}
+      ${qry.sections?.length ? q0`and section in ${q0(qry.sections)}` : q0``}
     order by created_at desc
     limit ${BROWSE_CAP}`);
 
   let base = rows.map(toListing).filter((l) => inDept(l, qry.dept));
+  if (qry.categories?.length) base = base.filter((l) => qry.categories!.some((c) => inCategory(l, c)));
   const q = qry.q?.trim().toLowerCase();
   if (q) base = base.filter((l) => `${l.title} ${l.brand} ${l.sub}`.toLowerCase().includes(q));
+  // NEWLY ADDED: the last week. FOR YOU: a placeholder until there's something
+  // to personalise on; for now it leaves out your own listings.
+  if (qry.tab === "new") base = base.filter((l) => Date.now() - Date.parse(l.createdAt) < NEW_DAYS * 86_400_000);
+  if (qry.tab === "foryou" && qry.viewer) base = base.filter((l) => l.sellerNetid !== qry.viewer);
 
   const all = sortList(applyFilters(base, qry.filters), qry.filters.sort);
   return { items: all.slice(0, qry.limit), matches: all, total: all.length, options: facetOptions(base, qry.filters), activeFilters: activeCount(qry.filters) };
@@ -286,15 +301,22 @@ export async function getListing(id: string): Promise<Listing | null> {
   return row ? toListing(row) : null;
 }
 
-/* What anyone can see about a person: name, photo, bio, dorm (their map pin
-   shows it anyway) and what they have up. Never their phone, email, payment
-   handles or room directions. null for nobody, or the listserv account. */
-export async function publicProfile(netid: string): Promise<{ person: Person; bio: string | null; building: string | null; listings: Listing[] } | null> {
+/* What anyone can see about a person: name, photo, bio and what they have up,
+   plus their dorm and phone only if their "show with profile" switches say so.
+   Never their email, payment handles or room directions. null for nobody, or
+   the listserv account. */
+export async function publicProfile(netid: string): Promise<{ person: Person; bio: string | null; building: string | null; phone: string | null; listings: Listing[] } | null> {
   if (netid === "listserv") return null;
   const u = await getUser(netid);
   if (!u) return null;
   const listings = (await listingsBySeller(netid)).filter((l) => l.status === "active");
-  return { person: { netid: u.netid, displayName: u.displayName, avatarUrl: u.avatarUrl }, bio: u.bio, building: u.building, listings };
+  return {
+    person: { netid: u.netid, displayName: u.displayName, avatarUrl: u.avatarUrl },
+    bio: u.bio,
+    building: u.showBuilding ? u.building : null, // the seller's "show with profile" switches
+    phone: u.showPhone ? u.phone : null,
+    listings,
+  };
 }
 
 export async function listingsBySeller(netid: string): Promise<Listing[]> {
@@ -489,6 +511,31 @@ export interface MyOffer extends Offer {
   listing: Listing;
 }
 
+/* Offers other people made on the seller's listings, newest first, with who made them. */
+export interface ReceivedOffer extends Offer {
+  listing: Listing;
+  buyer: Person;
+}
+export async function offersReceived(netid: string): Promise<ReceivedOffer[]> {
+  const rows = await step("load offers received", () => sql()<Row[]>`
+    select o.* from offers o join listings l on l.id = o.listing_id
+    where l.seller_netid = ${netid}
+    order by o.created_at desc`);
+  if (!rows.length) return [];
+  const ids = [...new Set(rows.map((o) => o.listing_id as string))];
+  const [listings, buyers] = await Promise.all([
+    step("load offered listings", () => sql()<Row[]>`select * from listings where id in ${sql()(ids)}`),
+    people([...new Set(rows.map((o) => o.buyer_netid as string))]),
+  ]);
+  const byId = new Map(listings.map((l) => [l.id as string, toListing(l)]));
+  return rows
+    .filter((o) => byId.has(o.listing_id as string))
+    .map((o) => {
+      const offer = toOffer(o);
+      return { ...offer, listing: byId.get(offer.listingId)!, buyer: buyers.get(offer.buyerNetid) ?? { netid: offer.buyerNetid, displayName: null, avatarUrl: null } };
+    });
+}
+
 export async function offersByBuyer(netid: string): Promise<MyOffer[]> {
   const offers = await step("load my offers", () => sql()<Row[]>`select * from offers where buyer_netid = ${netid} order by created_at desc`);
   if (!offers.length) return [];
@@ -496,6 +543,51 @@ export async function offersByBuyer(netid: string): Promise<MyOffer[]> {
   const listings = await step("load my offers' listings", () => sql()<Row[]>`select * from listings where id in ${sql()(ids)}`);
   const byId = new Map(listings.map((l) => [l.id as string, toListing(l)]));
   return offers.filter((o) => byId.has(o.listing_id as string)).map((o) => ({ ...toOffer(o), listing: byId.get(o.listing_id as string)! }));
+}
+
+/* ---- the shopping cart (saved listings) ---- */
+
+/* Which of these listings the viewer has saved (all of their saves when `ids` is left out). */
+export async function savedIds(netid: string, ids?: string[]): Promise<Set<string>> {
+  if (ids && !ids.length) return new Set();
+  const rows = await step("load saved", () =>
+    ids
+      ? sql()<Row[]>`select listing_id from saved_listings where netid = ${netid} and listing_id in ${sql()(ids)}`
+      : sql()<Row[]>`select listing_id from saved_listings where netid = ${netid}`,
+  );
+  return new Set(rows.map((r) => r.listing_id as string));
+}
+
+/* Save or unsave one listing. You can't save your own. Returns whether it's saved now. */
+export async function setSaved(netid: string, listingId: string, saved: boolean): Promise<boolean> {
+  const l = await getListing(listingId);
+  if (!l) throw new Error("save: no such listing");
+  if (l.sellerNetid === netid) return false;
+  if (saved) {
+    await step("save listing", () => sql()`insert into saved_listings (netid, listing_id) values (${netid}, ${listingId}) on conflict do nothing`);
+  } else {
+    await step("unsave listing", () => sql()`delete from saved_listings where netid = ${netid} and listing_id = ${listingId}`);
+  }
+  return saved;
+}
+
+/* The shopping cart, newest save first. Sold listings stay (marked sold) until removed. */
+export async function savedListings(netid: string): Promise<Listing[]> {
+  const rows = await step("load cart", () => sql()<Row[]>`
+    select l.* from saved_listings s join listings l on l.id = s.listing_id
+    where s.netid = ${netid}
+    order by s.created_at desc`);
+  return rows.map(toListing);
+}
+
+/* Offers per listing, for the seller's own cards ("3 offers"). Pending ones only. */
+export async function pendingOfferCounts(listingIds: string[]): Promise<Map<string, number>> {
+  if (!listingIds.length) return new Map();
+  const rows = await step("count offers", () => sql()<Row[]>`
+    select listing_id, count(*)::int as n from offers
+    where listing_id in ${sql()(listingIds)} and status = 'pending'
+    group by listing_id`);
+  return new Map(rows.map((r) => [r.listing_id as string, r.n as number]));
 }
 
 /* ---- map ---- */

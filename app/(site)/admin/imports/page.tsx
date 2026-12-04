@@ -46,8 +46,8 @@ async function Imports({ searchParams }: { searchParams: ImportSearch }) {
       <h1 className="sec-title">listserv imports</h1>
       {notice && <p className="note" role="status">{notice}</p>}
       <p className="sub" style={{ marginTop: 4 }}>
-        items from sale decks, and from sales written in an email with photos, wait here until you approve them. approving one publishes it with the
-        contact details from the seller&rsquo;s own post (only signed-in users see those). send the seller an invite to claim their sale; while
+        items from sale decks, and from sales written in an email with photos, wait here until you approve them. Approving one publishes it with the
+        contact details from the seller&rsquo;s own post (only signed-in users see those). Send the seller an invite to claim their sale; while
         testing, invites go to {process.env.INVITE_TEST_RECIPIENT || "nobody (INVITE_TEST_RECIPIENT isn't set)"}.
       </p>
       {!process.env.ANTHROPIC_API_KEY && <p className="errbox">ANTHROPIC_API_KEY isn&rsquo;t set, so decks can&rsquo;t be read yet.</p>}
@@ -67,7 +67,7 @@ async function Imports({ searchParams }: { searchParams: ImportSearch }) {
         <section key={title} aria-label={title}>
           <h2 className="sec-title" style={{ fontSize: 20, margin: "18px 0 10px" }}>{title} ({entries.length})</h2>
           {title === "pending" && <p className="sub">{waiting} items waiting for approval</p>}
-          {entries.length === 0 && <p className="sub">{title === "pending" ? "nothing pending." : "nothing reviewed yet."}</p>}
+          {entries.length === 0 && <p className="sub">{title === "pending" ? "Nothing pending." : "Nothing reviewed yet."}</p>}
           {entries.map(({ source, items }) => (
         <div key={source.id} className="sect review-deck">
           <div className="sec-head">

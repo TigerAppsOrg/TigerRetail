@@ -105,7 +105,7 @@ export function Thread({ conversationId, me, other, initial }: { conversationId:
           value={draft}
           rows={1}
           maxLength={MAX_MESSAGE}
-          placeholder="write a message"
+          placeholder="Write a message"
           aria-label="message"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {

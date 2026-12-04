@@ -6,25 +6,17 @@ const ERRORS: Record<string, string> = {
   INVALID_TICKET: "That login expired before we could check it. Try again.",
 };
 
-/* Styled like the wireframe's landing card. */
+/* The logo and one Sign in button (it goes to Princeton's login). */
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="wf">
       <div className="wrap center-screen">
         <div style={{ display: "grid", placeItems: "center", gap: 24, width: "100%" }}>
-          <div className="wordmark" style={{ fontSize: 40 }}>
-            dePAWp
-          </div>
-          <div className="card-form">
-            <h2>sign in</h2>
-            <p className="sub" style={{ margin: 0 }}>
-              princeton&rsquo;s marketplace for the stuff you&rsquo;re done with. sign in with your netid through princeton&rsquo;s CAS &mdash; we never
-              see your password.
-            </p>
-            <Suspense fallback={null}>
-              <LoginButton searchParams={searchParams} />
-            </Suspense>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed logo */}
+          <img className="page-logo" src="/brand/depawp-logo.png" alt="dePAWp by tigerapps" width={927} height={199} />
+          <Suspense fallback={null}>
+            <LoginButton searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </div>
@@ -39,8 +31,8 @@ async function LoginButton({ searchParams }: { searchParams: PageProps<"/login">
     <>
       {error && <div className="errbox">{error}</div>}
       {/* a plain link, not <Link>: the route handler redirects off-site to CAS */}
-      <a className="btn btn-primary btn-block" href={`/api/auth/login?next=${encodeURIComponent(next)}`}>
-        Sign in with Princeton CAS
+      <a className="btn btn-primary signin-btn" href={`/api/auth/login?next=${encodeURIComponent(next)}`}>
+        Sign in
       </a>
     </>
   );

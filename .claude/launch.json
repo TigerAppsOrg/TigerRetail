@@ -2,6 +2,14 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "preview-sample-data",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        ".local-preview/start.mjs"
+      ],
+      "port": 3000
+    },
+    {
       "name": "app",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

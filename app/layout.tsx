@@ -1,25 +1,19 @@
 import type { Metadata } from "next";
-import { Bowlby_One, Playfair_Display, Poppins } from "next/font/google";
+import { DM_Mono, Rubik } from "next/font/google";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+// everything you read: nav, labels, listing names, forms
+const mono = DM_Mono({
+  variable: "--font-body",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+// the chunky type: the PAW in the wordmark and the price tags
+const display = Rubik({
+  variable: "--font-display",
   subsets: ["latin"],
-  style: ["italic"],
-  weight: ["600", "700"],
-});
-
-// the TIGER RETAIL hero type
-const bowlby = Bowlby_One({
-  variable: "--font-bowlby",
-  subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -29,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${poppins.variable} ${playfair.variable} ${bowlby.variable}`}>
+    <html lang="en" className={`${mono.variable} ${display.variable}`}>
       <body>{children}</body>
     </html>
   );

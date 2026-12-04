@@ -7,11 +7,12 @@ const nextConfig: NextConfig = {
   // the round "N" badge sat on top of the filter sidebar's Clear all button;
   // compile and runtime errors still show without it
   devIndicators: false,
-  // No home page for now: the store opens on clothing. Query params pass through.
+  // No home page for now: the store opens on everything (ALL). Query params pass through.
   async redirects() {
     return [
-      { source: "/", destination: "/browse?cat=clothing", permanent: false },
+      { source: "/", destination: "/browse", permanent: false },
       { source: "/settings", destination: "/profile", permanent: false }, // settings grew into the profile page
+      { source: "/basket", destination: "/cart", permanent: false }, // the basket was renamed the shopping cart
     ];
   },
   experimental: {

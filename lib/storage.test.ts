@@ -57,3 +57,20 @@ describe("S3 photo storage", () => {
     expect(() => env.s3()).toThrow("Missing env var S3_BUCKET");
   });
 });
+
+describe("local preview storage (LOCAL_PHOTO_DIR)", () => {
+  it("writes and removes files on disk instead of calling S3, and refuses paths outside the folder", async () => {
+    const { mkdtemp, readFile, rm: rmDir } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "photos-"));
+    vi.stubEnv("LOCAL_PHOTO_DIR", dir);
+    await upload(PHOTO_BUCKET, "rp4348/a.jpg", new Uint8Array([1, 2, 3]), "image/jpeg");
+    expect([...(await readFile(join(dir, "listing-photos/rp4348/a.jpg")))]).toEqual([1, 2, 3]);
+    await remove(PHOTO_BUCKET, ["rp4348/a.jpg"]);
+    await expect(readFile(join(dir, "listing-photos/rp4348/a.jpg"))).rejects.toThrow();
+    await expect(upload(AVATAR_BUCKET, "../../escape.jpg", new Uint8Array([1]), "image/jpeg")).rejects.toThrow(/bad photo path/);
+    expect(send).not.toHaveBeenCalled();
+    await rmDir(dir, { recursive: true, force: true });
+  });
+});

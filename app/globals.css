@@ -9,8 +9,27 @@ body {
 }
 
 body {
-  background: #fffcf3;
-  color: #17150f;
+  background: #fefdfa;
+  color: #2b2622;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Brand display fonts, served from public/fonts: Merchande Print Sans
+   (Tom Chalky) for headings and CC Mr Mamoulian Blather (Comicraft) for
+   prices. This free Merchande file has no digits (they show a "personal use"
+   mark), so text with numbers uses Rubik. Without a file, Rubik takes over. */
+@font-face {
+  font-family: "Merchande Print Sans";
+  src: url("/fonts/merchande-print-sans.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mamoulian Blather";
+  src: url("/fonts/mamoulian-blather.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --font-paw: "Merchande Print Sans", var(--font-display), sans-serif;
+  --font-price: "Mamoulian Blather", var(--font-display), sans-serif;
 }

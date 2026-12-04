@@ -12,9 +12,8 @@ export default function OnboardingPage({ searchParams }: PageProps<"/onboarding"
     <div className="wf">
       <div className="wrap center-screen">
         <div style={{ display: "grid", placeItems: "center", gap: 24, width: "100%" }}>
-          <div className="wordmark" style={{ fontSize: 40 }}>
-            dePAWp
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed logo */}
+          <img className="page-logo" src="/brand/depawp-logo.png" alt="dePAWp by tigerapps" width={927} height={199} />
           <div className="card-form" style={{ width: "min(560px,100%)" }}>
             <h2>two quick things</h2>
             <p className="sub" style={{ margin: 0 }}>

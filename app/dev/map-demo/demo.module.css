@@ -2,7 +2,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  font-family: var(--font-poppins), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .top {
   display: flex;
@@ -13,7 +13,7 @@
   background: #fffcf3;
 }
 .wordmark {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display), sans-serif;
   font-style: italic;
   font-weight: 700;
   font-size: 26px;
