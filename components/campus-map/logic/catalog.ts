@@ -4,7 +4,7 @@ import type { Dept, Recency, Section } from "../types";
    which is the source of truth for the catalog. */
 export const SECTIONS: [Section, string[]][] = [
   ["clothing", ["tops", "bottoms", "dresses/rompers", "outerwear", "shoes", "bags & accessories"]],
-  ["dorm", ["furniture", "decoration", "essentials"]],
+  ["dorm", ["furniture", "wall decor", "lighting", "bedding", "storage", "kitchen", "essentials"]],
   ["special occasions", ["lawnparties", "formals", "going out", "grad"]],
   ["school supplies", ["textbooks", "stationery", "electronics", "lab gear"]],
   ["jewelry", ["earrings", "necklaces", "rings", "bracelets"]],

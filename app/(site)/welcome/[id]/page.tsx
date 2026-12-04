@@ -43,7 +43,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
   if (!mine && !preview) {
     return (
       <div className="empty" style={{ maxWidth: 560 }}>
-        this sale was posted by someone else. if it&rsquo;s yours, sign in with the netid you sent it from.
+        this sale was posted by someone else. If it&rsquo;s yours, sign in with the netid you sent it from.
       </div>
     );
   }
@@ -55,7 +55,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
         <AutoRefresh />
         <h1 className="sec-title">reading your slides…</h1>
         <p className="sub" role="status" style={{ marginTop: 6 }}>
-          claude is turning each item into a draft: photos, prices, sizes. a big deck takes a few minutes. this page updates by itself, and you can
+          Claude is turning each item into a draft: photos, prices, sizes. A big deck takes a few minutes. This page updates by itself, and you can
           leave and come back.
         </p>
       </div>
@@ -82,7 +82,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
     <div className="acct" style={{ maxWidth: 980 }}>
       {preview && (
         <div className="note" role="status">
-          preview: this is what {source.authorName ?? source.authorEmail} sees after signing in. the buttons only work for them.
+          preview: this is what {source.authorName ?? source.authorEmail} sees after signing in. The buttons only work for them.
         </div>
       )}
       {own ? (
@@ -90,8 +90,8 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
           <h1 className="sec-title">your slides, ready to post</h1>
           <p className="sub" style={{ marginTop: 6, maxWidth: 640 }}>
             claude read {items.length === 1 ? "1 item" : `${items.length} items`} from your deck
-            {source.error ? ` (skipped: ${source.error})` : ""}. take down anything that&rsquo;s wrong or
-            already sold, then post the rest. tap an item to see its listing.
+            {source.error ? ` (skipped: ${source.error})` : ""}. Take down anything that&rsquo;s wrong or
+            already sold, then post the rest. Tap an item to see its listing.
           </p>
         </div>
       ) : (
@@ -99,7 +99,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
           <h1 className="sec-title">welcome to TigerRetail{first ? `, ${first.toLowerCase()}` : ""}</h1>
           <p className="sub" style={{ marginTop: 6, maxWidth: 640 }}>
             we saw your sale on the listserv, &ldquo;{sale}&rdquo;, and put {items.length === 1 ? "its item" : `its ${items.length} items`} here with the photos,
-            prices and contact details from your post. take down anything that&rsquo;s sold or that you&rsquo;d rather not list.
+            prices and contact details from your post. Take down anything that&rsquo;s sold or that you&rsquo;d rather not list.
           </p>
         </div>
       )}
@@ -123,7 +123,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
           </form>
         ) : (
           <div className="note" role="status">
-            posted. you&rsquo;ll find them in <Link href="/me">my stuff</Link>.
+            posted. You&rsquo;ll find them in <Link href="/me">my stuff</Link>.
           </div>
         )
       ) : waiting.length > 0 ? (
@@ -134,7 +134,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
             <b>add {waiting.length === 1 ? "it" : `all ${waiting.length}`} to your account</b>
             <br />
             <span className="sub" style={{ margin: 0 }}>
-              buyers can then message you here, and they show up in your stuff. your dorm puts them on the map.
+              buyers can then message you here, and they show up in your stuff. Your dorm puts them on the map.
             </span>
           </span>
           <div style={{ flex: "1 1 260px" }}>
@@ -146,7 +146,7 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[id]">["params"
         </form>
       ) : (
         <div className="note" role="status">
-          they&rsquo;re yours. buyers can message you here; you&rsquo;ll find them in <Link href="/me">my stuff</Link>.
+          they&rsquo;re yours. Buyers can message you here; you&rsquo;ll find them in <Link href="/me">my stuff</Link>.
         </div>
       )}
 

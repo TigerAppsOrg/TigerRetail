@@ -22,10 +22,10 @@ async function Recipients({ searchParams }: { searchParams: Search }) {
   const people = await searchRecipients(user.netid, q);
   return <>
     <form action="/messages/new" style={{ display: "flex", gap: 10, maxWidth: 650, marginBottom: 24 }}>
-      <input key={q} className="inp" name="q" defaultValue={q} placeholder="name or netid" aria-label="name or netid" maxLength={80} required />
+      <input key={q} className="inp" name="q" defaultValue={q} placeholder="Name or netid" aria-label="name or netid" maxLength={80} required />
       <button className="btn btn-outline">search</button>
     </form>
-    {q.trim() && people.length === 0 && <p className="sub">no registered people found. try their netid.</p>}
+    {q.trim() && people.length === 0 && <p className="sub">No registered people found. Try their netid.</p>}
     <div className="inbox">
       {people.map(person => <div className="inbox-row" key={person.netid}>
         <Avatar person={person} size={44} />

@@ -143,7 +143,7 @@ describe("toDraft", () => {
   it("guesses the category from the title when the slide's is unusable", () => {
     expect(toDraft({ ...tank, title: "Moving Bags", section: "boxes", sub: null, dept: null })).toMatchObject({
       ok: true,
-      draft: { section: "dorm", sub: "essentials", dept: "misc" },
+      draft: { section: "dorm", sub: "storage", dept: "misc" },
     });
     expect(toDraft({ ...tank, title: "Lulu Lemon Wallet", section: null, sub: null, dept: null })).toMatchObject({
       ok: true,

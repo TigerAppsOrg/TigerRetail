@@ -9,9 +9,9 @@ import { Icon } from "./Icon";
 /* whole dollars, never below $1 */
 const off = (cents: number, pct: number) => Math.max(100, Math.round((cents * (1 - pct)) / 100) * 100);
 
-export function OfferForm({ listingId, askingCents, label }: { listingId: string; askingCents: number; label: string }) {
+export function OfferForm({ listingId, askingCents, label, startOpen = false }: { listingId: string; askingCents: number; label: string; startOpen?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(makeOfferAction, undefined);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const presets: [string, number][] = [
     ["asking", askingCents],
     ["−10%", off(askingCents, 0.1)],
@@ -28,7 +28,7 @@ export function OfferForm({ listingId, askingCents, label }: { listingId: string
   if (sent) {
     return (
       <p className="attr" role="status" style={{ margin: "6px 0 0" }}>
-        offer sent. the seller sees it on this page.
+        offer sent. The seller sees it on this page.
       </p>
     );
   }
@@ -67,7 +67,7 @@ export function OfferForm({ listingId, askingCents, label }: { listingId: string
         </div>
       )}
       {e.amount && <p className="err">{e.amount}</p>}
-      <input className="inp" name="message" maxLength={500} aria-label="note to the seller" placeholder="add a note (optional) — e.g. can pick up tonight" />
+      <input className="inp" name="message" maxLength={500} aria-label="note to the seller" placeholder="Add a note (optional), e.g. can pick up tonight" />
       {e.form && <p className="err">{e.form}</p>}
       <button className="btn btn-primary btn-block" disabled={pending || cents === null}>
         {pending ? "sending…" : cents !== null ? `send ${formatCents(cents)} offer` : "enter an amount"}

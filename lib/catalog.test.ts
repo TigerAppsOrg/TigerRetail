@@ -22,10 +22,11 @@ const L = (o: Partial<Browsable>): Browsable => ({
   brand: "levi's",
   condition: "like new",
   occasion: "none",
+  color: "",
   createdAt: "2026-10-01T00:00:00Z",
   ...o,
 });
-const F = (o: Partial<Filters> = {}): Filters => ({ size: [], brand: [], price: [], condition: [], occasion: [], sort: "recency", ...o });
+const F = (o: Partial<Filters> = {}): Filters => ({ size: [], brand: [], price: [], condition: [], occasion: [], color: [], sort: "recency", ...o });
 
 describe("inDept (wireframe rule)", () => {
   it("non-apparel shows in every department", () => expect(inDept({ section: "dorm", dept: "misc" }, "men's")).toBe(true));
@@ -116,12 +117,12 @@ describe("guessCategory", () => {
     ["vintage crewneck", "clothing", "tops"],
     ["reunions blazer", "clothing", "outerwear"],
     ["lawnparties sundress", "special occasions", "lawnparties"],
-    ["desk lamp", "dorm", "essentials"],
+    ["desk lamp", "dorm", "lighting"],
     ["shower caddy", "dorm", "essentials"],
-    ["mini fridge", "dorm", "furniture"],
+    ["mini fridge", "dorm", "kitchen"],
     ["grad stole", "special occasions", "grad"],
     ["formal heels", "special occasions", "formals"],
-    ["storage bins (set of 3)", "dorm", "essentials"],
+    ["storage bins (set of 3)", "dorm", "storage"],
     ["princeton tiger tee", "clothing", "tops"],
     ["rolling cart", "dorm", "furniture"],
     ["going out top", "special occasions", "going out"],
@@ -129,15 +130,15 @@ describe("guessCategory", () => {
     ["black formal dress", "special occasions", "formals"],
     ["puffer jacket", "clothing", "outerwear"],
     ["gold hoops", "jewelry", "earrings"],
-    ["corkboard + pins", "dorm", "decoration"],
-    ["twin xl bedding set", "dorm", "essentials"],
-    ["floor mirror", "dorm", "decoration"],
+    ["corkboard + pins", "dorm", "wall decor"],
+    ["twin xl bedding set", "dorm", "bedding"],
+    ["floor mirror", "dorm", "wall decor"],
     ["white sneakers", "clothing", "shoes"],
     ["grad photoshoot dress", "special occasions", "grad"],
     ["desk chair", "dorm", "furniture"],
     ["knit cardigan", "clothing", "tops"],
     ["tote bag", "clothing", "bags & accessories"],
-    ["string lights", "dorm", "decoration"],
+    ["string lights", "dorm", "lighting"],
     ["textbook stand", "school supplies", "stationery"],
     ["film camera", "everything else", "everything else"],
     ["levi's 501 straight jeans", "clothing", "bottoms"],

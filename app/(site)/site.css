@@ -20,12 +20,12 @@
 
 /* form errors, in the wireframe's "needs attention" colour */
 .err{font-size:12.5px;color:var(--danger);margin:4px 0 0}
-.errbox{border:1px solid var(--danger);background:var(--tiger-soft);border-radius:10px;padding:11px 14px;font-size:13.5px;color:var(--ink-2);margin:0 0 16px}
+.errbox{border:1px solid var(--danger);background:var(--tiger-soft);border-radius:var(--r-card);padding:11px 14px;font-size:13.5px;color:var(--ink-2);margin:0 0 16px}
 .itemcard.bad{border-color:var(--danger)}
 
 /* item page: thumbnail strip under the cover photo */
 .thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.thumbs button{width:56px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;position:relative;background:var(--ph);outline:1px solid var(--line)}
+.thumbs button{width:56px;aspect-ratio:4/5;border-radius:var(--r-card);overflow:hidden;position:relative;background:var(--ph);outline:1px solid var(--line)}
 .thumbs button.on{outline:2px solid var(--tiger)}
 .thumbs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -35,32 +35,24 @@
 .contactcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .contactcard b{font-weight:600}
 
-/* "where am I": the current section reads as selected (ink text, orange underline) */
-.cat-btn.active{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--tiger);text-decoration-thickness:2px;text-underline-offset:7px}
+/* The design's one accent: orange-red type, outlines and fills. Selected
+   things fill orange; prices sit on the yellow tag. */
+.price{color:var(--tiger)}
+.chipbtn.on{background:var(--tiger);border-color:var(--tiger);color:var(--tiger-ink)}
+.ms-btn.on{background:var(--tiger-soft);border-color:var(--tiger);color:var(--tiger)}
+.pill{background:var(--tiger-soft);color:var(--tiger)}
+.ms-opt.on{color:var(--tiger)}
+.ms-opt input,.opt input,.payrow input{accent-color:var(--tiger)}
+:where(.wf) .btn,:where(.wf) .chipbtn,:where(.wf) .tool,:where(.wf) .ms-btn{text-transform:uppercase;letter-spacing:.04em;font-size:12.5px}
 
-/* One accent colour. Orange is reserved for actions (+ sell, make an offer,
-   publish) and the current-section underline; selections and prices are ink. */
-.card-name span,.price{color:var(--ink)}
-.chipbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.ms-btn.on{background:var(--surface);border-color:var(--ink);color:var(--ink)}
-.ms-btn.on .ms-label{color:var(--muted)}
-.pill{background:var(--surface-2);color:var(--ink)}
-.ms-opt.on{color:var(--ink)}
-.ms-opt input,.opt input,.payrow input{accent-color:var(--ink)}
-
-/* phones: the category row is one sideways-scrolling strip that fades at the edge */
-@media(max-width:900px){
-  .catbar-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-  .catbar-in::-webkit-scrollbar{display:none}
-  .catbar-in .cat-btn{flex:none}
-}
-
-/* segmented control: department switch, list | map */
-.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px;flex:none}
-.seg>*{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--r-pill);font-size:13.5px;color:var(--ink-2);white-space:nowrap}
-.seg>*:hover{color:var(--ink)}
-.seg>.on{background:var(--ink);color:var(--paper);font-weight:500}
-.seg svg{width:15px;height:15px}
+/* segmented control (outlined boxes, orange): ALL · W · M · UNISEX, list | map */
+.seg{display:inline-flex;border:1.5px solid var(--tiger);border-radius:2px;flex:none}
+.seg>*{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--tiger);white-space:nowrap}
+.seg>*+*{border-left:1.5px solid var(--tiger)}
+.seg>*:hover{background:var(--tiger-soft)}
+.seg>.on{background:var(--tiger-soft)}
+.seg.solid>.on{background:var(--tiger);color:var(--tiger-ink)}
+.seg svg{width:14px;height:14px}
 .rail-controls .count{padding:0;margin-left:auto}
 .rail-controls .fsel.sortsel{margin-left:0}
 .more-panel{min-width:240px;padding:10px;display:flex;flex-direction:column;gap:10px}
@@ -76,7 +68,7 @@
 }
 
 /* one-tap offer panel */
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lift);padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-lift);padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between}
 .amts{display:flex;gap:8px;flex-wrap:wrap}
 .amts button{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;line-height:1.2;text-align:center;background:var(--surface)}
@@ -85,7 +77,7 @@
 .amts small{display:block;font-size:11px;opacity:.7}
 
 /* sell: photo drop zone, contact summary, optional details */
-.drop{border:2px dashed var(--tiger);background:var(--tiger-soft);border-radius:16px;padding:46px 20px;display:grid;place-items:center;gap:8px;text-align:center;color:var(--tiger);cursor:pointer;transition:filter .15s}
+.drop{border:2px dashed var(--tiger);background:var(--tiger-soft);border-radius:var(--r-card);padding:46px 20px;display:grid;place-items:center;gap:8px;text-align:center;color:var(--tiger);cursor:pointer;transition:filter .15s}
 .drop:hover,.drop.over{filter:brightness(.96)}
 .drop.over{border-style:solid}
 .drop svg{width:28px;height:28px}
@@ -93,7 +85,7 @@
 .drop.small{padding:22px 20px;margin-top:4px}
 .drop.small b{font-size:15px}
 .itemcard.over{outline:2px dashed var(--tiger);outline-offset:3px}
-.contactline{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--ink-2)}
+.contactline{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 16px;font-size:14px;color:var(--ink-2)}
 .contactline>span{flex:1;min-width:0}
 .contactbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:20px;display:flex;flex-direction:column;gap:18px}
 .guess{font-size:12.5px;color:var(--good);margin:-4px 0 6px}
@@ -106,9 +98,10 @@
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .avatar-edit{display:flex;align-items:center;gap:18px}
 .pf-sub{font-size:17px;font-weight:600;margin:10px 0 0;padding-top:18px;border-top:1px solid var(--line-2)}
-.me-link{display:inline-flex;align-items:center;padding:3px;border-radius:999px}
-.me-link:hover{background:var(--surface-2)}
-.me-link.active .avatar{outline:2px solid var(--ink);outline-offset:2px}
+.me-link{display:inline-flex;align-items:center;border-radius:999px}
+.me-link .avatar{background:var(--paper);border:1.5px solid var(--tiger);font-weight:400;letter-spacing:.04em;text-transform:uppercase}
+.me-link:hover .avatar,.me-link[aria-expanded="true"] .avatar{background:var(--tiger-soft)}
+.me-link.active .avatar{outline:1.5px solid var(--tiger);outline-offset:2px}
 .person{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 
 /* messaging */
@@ -122,32 +115,281 @@
 .inbox-last{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inbox-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px}
 .inbox-right .dot{background:var(--tiger)}
-.inbox-thumb{width:44px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;position:relative;background:var(--ph)}
+.inbox-thumb{width:44px;aspect-ratio:4/5;border-radius:var(--r-card);overflow:hidden;position:relative;background:var(--ph)}
 .inbox-thumb img,.convo-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:560px){.inbox-thumb{display:none}.inbox-row{grid-template-columns:auto 1fr auto}}
 .convo{max-width:760px;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 .convo-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line-2)}
 .convo-head .tool{padding-left:0}
 .convo-item{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13.5px;color:inherit}
-.convo-item img{position:static;width:38px;height:48px;border-radius:7px}
+.convo-item img{position:static;width:38px;height:48px;border-radius:var(--r-card)}
 .convo-item>span{display:flex;flex-direction:column;line-height:1.3}
 .thread{flex:1;display:flex;flex-direction:column;gap:6px;padding:18px 0;overflow-y:auto}
 .msg{max-width:72%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.mine{margin-left:auto;background:var(--ink);color:var(--paper);border-bottom-right-radius:5px}
+.msg.mine{margin-left:auto;background:var(--tiger);color:var(--tiger-ink);border-bottom-right-radius:5px}
 .msg.theirs{margin-right:auto;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
 .msg-time{text-align:center;font-size:11.5px;color:var(--faint);margin:10px 0 4px}
 .composer{position:sticky;bottom:0;display:flex;gap:10px;align-items:flex-end;padding:12px 0 18px;background:var(--paper);border-top:1px solid var(--line-2)}
 .composer textarea.inp{min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:11px 16px}
 
-/* phones: nav links become icons (labels stay for screen readers) */
-@media(max-width:560px){
-  .nav-right .icon-lbl>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .nav-right{gap:4px}
-  .nav-right .icon-lbl{padding:8px}
-  .nav-right .icon-lbl .badge{position:absolute;top:0;right:-2px}
-}
-
 /* listserv imports */
 .review-deck{border-top:1px solid var(--line-2);padding-top:18px}
 .review-deck .card{gap:8px}
-.fromlist{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:8px}
+.fromlist{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:8px}
+
+/* ---------- card: one link over the whole card, buttons above it ---------- */
+.card-link{position:absolute;inset:0;z-index:1;border-radius:var(--r-card)}
+.card-link:focus-visible{outline:2px solid var(--tiger);outline-offset:2px}
+.card .ph-badge,.ph-corner{z-index:2}
+.ph-corner{position:absolute;right:8px;top:8px}
+.card-title{display:block}
+.card-title::first-letter{text-transform:uppercase}
+
+/* hover (from the design): the card turns orange, the photo takes the tint,
+   the words make way for MAKE OFFER and the cart. Only where hovering
+   exists; on phones a tap opens the listing, which has both. */
+.card-hover{display:none}
+@media (hover:hover){
+  .card.has-hover:hover,.card.has-hover:focus-within{background:var(--tiger-hover);box-shadow:none}
+  .card.has-hover:hover .ph,.card.has-hover:focus-within .ph{background:transparent}
+  /* the photo stays exactly where it is; it only takes the red tint */
+  .card.has-hover:hover .ph>img,.card.has-hover:focus-within .ph>img{opacity:.55}
+  .card.has-hover:hover .card-text,.card.has-hover:focus-within .card-text{visibility:hidden}
+  .card.has-hover:hover .card-hover,.card.has-hover:focus-within .card-hover{
+    display:flex;position:absolute;left:0;right:0;bottom:11%;z-index:2;
+    justify-content:center;align-items:center;gap:14px;
+  }
+}
+/* the design's two white boxes: same height, all four corners slightly
+   rounded, MAKE OFFER wide and the cart square */
+.hover-offer{
+  display:inline-flex;align-items:center;justify-content:center;height:38px;min-width:132px;
+  background:#fff;color:var(--tiger);border-radius:3px;padding:0 14px;
+  font-size:15px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+}
+.hover-offer:hover{background:var(--tiger-soft)}
+
+/* the cart button: white square on the hover, outlined on the listing page */
+.save-btn{display:inline-grid;place-items:center;color:var(--tiger);border-radius:3px;cursor:pointer}
+.save-btn.icon{width:38px;height:38px;background:#fff;border-radius:3px}
+.save-btn.icon svg{width:24px;height:24px}
+.save-btn.icon:hover{background:var(--tiger-soft)}
+.save-btn.icon.on{background:var(--tag)}
+.save-btn.wide{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border:1.5px solid var(--tiger);background:var(--paper);padding:9px 14px;margin-top:8px;
+  font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
+}
+.save-btn.wide:hover{background:var(--tiger-soft)}
+.save-btn.wide.on{background:var(--tag);border-color:var(--tag)}
+.save-btn.wide svg{width:18px;height:18px}
+
+/* shopping cart page */
+.page-title{font-family:var(--font-paw);font-weight:400;font-size:34px;letter-spacing:.02em;text-transform:uppercase;color:var(--tiger);line-height:1}
+.cart-item{display:flex;flex-direction:column;gap:6px}
+.save-btn.remove{
+  align-self:flex-start;color:var(--muted);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 0;
+}
+.save-btn.remove:hover{color:var(--tiger)}
+.cart-item:has(.save-btn.remove:not(.on)) .card{opacity:.45}
+
+/* ---------- seller page (my shop) ---------- */
+.seller-top{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:20px}
+@media(max-width:820px){.seller-top{grid-template-columns:1fr}}
+/* the ID card: filled orange, like the cards' hover */
+.seller-id{
+  background:var(--tiger);color:var(--tiger-ink);border-radius:var(--r-card);
+  padding:22px 20px;display:flex;flex-direction:column;gap:16px;
+}
+.seller-id .avatar{background:var(--paper);border:2px solid var(--paper);align-self:center}
+@media(max-width:820px){.seller-id{flex-direction:row;align-items:center}.seller-id .avatar{width:84px!important;height:84px!important}}
+.seller-name{font-family:var(--font-paw);font-weight:400;font-size:28px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--tiger-ink)!important;overflow-wrap:anywhere}
+.seller-mail{margin:6px 0 0;font-size:12px;opacity:.85;overflow-wrap:anywhere}
+.seller-links{display:flex;gap:14px;margin-top:10px;font-size:12px}
+.seller-links a,.seller-links button{color:var(--tiger-ink);text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.seller-box{border:1.5px solid var(--tiger);border-radius:var(--r-card);background:var(--paper);padding:22px 24px}
+.box-title{font-family:var(--font-paw);font-weight:400;font-size:24px;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin-bottom:18px}
+
+.prefs{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
+@media(max-width:900px){.prefs{grid-template-columns:1fr}}
+.prefs-col{display:flex;flex-direction:column;gap:16px}
+.prefs .field label,.prefs .field-group label{font-size:12.5px;color:var(--tiger);text-transform:none;letter-spacing:0}
+.prefs .inp,.prefs select{border:1.5px solid var(--tiger);border-radius:999px;padding:6px 14px;background:var(--paper)}
+.prefs .payrow{padding:6px 4px}
+.prefs .payrow.on{background:transparent;border-color:transparent}
+.prefs .payrow .pl{color:var(--ink)}
+.prefs-save{align-self:flex-start;margin-top:auto}
+.field-group{display:flex;flex-direction:column;gap:6px}
+/* "show with profile": grey pill off, orange pill with a dot on */
+.switch{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin:4px 0 0 18px;font-size:11.5px;color:var(--muted);cursor:pointer;text-transform:none!important}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{width:30px;height:18px;border:1.5px solid var(--muted);border-radius:999px;position:relative;flex:none;transition:border-color .15s}
+.switch i::after{content:"";position:absolute;top:2.5px;left:3px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);background:var(--paper);transition:transform .15s,background .15s,border-color .15s}
+.switch.on{color:var(--tiger)}
+.switch.on i{border-color:var(--tiger)}
+.switch.on i::after{transform:translateX(11px);background:var(--tiger);border-color:var(--tiger)}
+.switch input:focus-visible+i{outline:2px solid var(--tiger);outline-offset:2px}
+
+.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.shelf-tabs{display:flex;align-items:center;gap:14px;font-family:var(--font-paw);font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.shelf-tabs a{color:var(--muted);opacity:.7}
+.shelf-tabs a.on,.shelf-tabs a:hover{color:var(--tiger);opacity:1}
+.shelf-tabs span{color:var(--line);font-family:var(--font-body)}
+.shelf-filter{
+  position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--tiger);border-radius:999px;
+  color:var(--tiger);font-size:11.5px;padding:3px 26px 3px 12px;
+}
+.shelf-filter .sort-now{text-transform:none}
+.shelf-filter select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;-webkit-appearance:none;appearance:none}
+.shelf-filter svg{position:absolute;right:8px;width:13px;height:13px;pointer-events:none}
+.shelf-item{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.shelf-item .card{width:100%}
+.edit-pencil{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:var(--paper);color:var(--tiger)}
+.edit-pencil:hover{background:var(--tiger-soft)}
+.offer-flag{
+  display:inline-flex;align-items:center;gap:5px;background:var(--tiger);color:var(--tiger-ink);
+  border-radius:999px;padding:2px 10px;font-size:11px;
+}
+.offer-flag:hover{filter:brightness(1.08)}
+.offer-state{font-size:11.5px;color:var(--muted)}
+.offer-state.accepted{color:var(--good)}
+.offer-state.pending{color:var(--tiger)}
+
+/* ---------- sentence case ----------
+   The copy is written lowercase; the design reads in sentence case. This
+   capitalises the first letter of every heading, label, button and line of
+   text (the all-caps bits of the design keep their uppercase). Places that
+   start with someone's netid or with what they typed opt out (.keep-case). */
+:where(.wf) :is(p,h1,h2,h3,h4,label,button,li,legend,summary,a,.sub,.attr,.empty,.note,.err,.crumb,.btn,.link-act,.chipbtn,.tool,.card-meta,.card-title,.offermine,.inbox-last,.desc,.opt-l>*,.pl,.paytag,.ostat,.step,.guess,.galnote,.reqnote,.brandnote,.q-sub,.facet-opt>span:last-child,.offer-state,.shop-count,.seller-mail)::first-letter{text-transform:uppercase}
+:where(.wf) :is(.keep-case,.keep-case *,.msg,.msg *,.inbox-top,.inbox-top *,.person,.person *,.seller-mail,.wordmark,.wordmark *)::first-letter{text-transform:none!important}
+:where(.wf) :is(.facet-opt>span:last-child,.paytag,.pl,.ostat,.card-title,.card-meta){display:inline-block}
+
+/* department switch: ALL · W · M take what they need, UNISEX the rest,
+   so the outlined box always holds all four */
+.dept-seg{width:100%;overflow:hidden}
+.dept-seg>*{flex:0 0 auto;padding:3px 9px;min-width:0}
+.dept-seg>*:last-child{flex:1 1 auto}
+
+/* listing page: "more from this seller" sits under the listing as a row of
+   small cards, instead of a tall column beside it */
+.detail{grid-template-columns:1fr;gap:34px}
+.rail-title{font-size:12px!important;font-weight:400!important;letter-spacing:.05em;text-transform:uppercase;color:var(--tiger);margin-bottom:12px!important}
+.rail .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1000px}
+.rail .card-title{font-size:11.5px}
+.rail .ptag{height:24px;min-width:38px;font-size:16px;padding:2px 7px 2px 6px}
+.rail .empty{max-width:520px;text-align:left}
+.detail-main{max-width:1000px}
+
+/* card photo box (from the design): inset ~7% of the card's width on top and
+   both sides, 291:255, softly rounded; the photo fills it edge to edge */
+.card .ph{margin:6.8% 6.8% 0;aspect-ratio:291/255;border-radius:6px;background:#fff;overflow:hidden}
+.card .ph>img{inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+.card .card-text{padding:12px 6.8% 2px}
+@media (hover:hover){
+  .card.has-hover:hover .ph,.card.has-hover:focus-within .ph{background:transparent}
+}
+
+/* hover, round 3: a stronger red over the photo, and the two buttons sit in
+   the middle of the solid red strip under it (the cell the name and price
+   leave empty), instead of floating over the photo */
+.card{display:grid;grid-template-rows:auto 1fr}
+.card>.ph{grid-row:1;grid-column:1}
+.card>.card-text{grid-row:2;grid-column:1}
+@media (hover:hover){
+  .card.has-hover:hover .ph>img,.card.has-hover:focus-within .ph>img{opacity:.3}
+  .card.has-hover:hover .card-hover,.card.has-hover:focus-within .card-hover{
+    position:relative;left:auto;right:auto;bottom:auto;
+    grid-row:2;grid-column:1;align-self:center;padding:16px 0 0;
+  }
+}
+
+/* seller preferences, round 2: every field is the same long pill (same height,
+   rounding and padding), the pickup dropdown included; it gets its own
+   chevron since the browser's own select styling ignores the pill shape */
+.prefs .inp,.prefs select{
+  height:40px;width:100%;border:1.5px solid var(--tiger);border-radius:999px;
+  padding:0 16px;font-size:14px;background-color:var(--paper);line-height:1.2;
+}
+.prefs select{
+  -webkit-appearance:none;appearance:none;padding-right:38px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF7B00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.prefs select:disabled{opacity:.6;cursor:default}
+
+/* the switch's dot sits dead centre in the oval, both on and off */
+.switch i{box-sizing:border-box;width:32px;height:18px}
+.switch i::after{
+  box-sizing:border-box;top:50%;left:2px;width:11px;height:11px;transform:translateY(-50%);
+}
+.switch.on i::after{transform:translate(14px,-50%)}
+
+/* SAVE PREFERENCES sits in the box's top-right corner, level with the title */
+.seller-box{position:relative}
+.prefs-save{position:absolute;top:18px;right:24px;margin:0}
+@media(max-width:600px){.prefs-save{position:static;align-self:stretch;margin-top:8px}}
+
+/* card hover: solid red, fully covering the photo */
+@media (hover:hover){
+  .card.has-hover:hover,.card.has-hover:focus-within{background:var(--tiger)}
+  .card.has-hover:hover .ph>img,.card.has-hover:focus-within .ph>img{opacity:0}
+}
+
+/* sell form: every dropdown and text box on an item card is the same height
+   and shape (the browser's own select styling made menus shorter than the
+   brand box), and the try-on switch is a pill */
+.frow select,.frow input[type=text],.brandwrap input{
+  box-sizing:border-box;height:36px;line-height:1.2;padding:0 12px;
+  border:1px solid var(--line);border-radius:var(--r-card);background-color:var(--surface-2);
+  font-size:13.5px;color:var(--ink);
+}
+.frow select{
+  -webkit-appearance:none;appearance:none;padding-right:32px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235E574E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.brandwrap input{width:100%}
+.brandwrap input:focus{border-color:var(--tiger);background-color:var(--surface);outline:none}
+.sw{border-radius:999px}
+
+/* seller page: the "Create listing" card leads the grid, same size as a
+   listing card, an outlined tile with a big plus instead of a photo */
+.create-card{text-decoration:none}
+.create-card .create-ph{display:grid;place-items:center;background:var(--paper);border:1.5px dashed var(--tiger);color:var(--tiger)}
+.create-card .create-ph svg{width:40px;height:40px;stroke-width:1.6}
+.create-card:hover{box-shadow:0 0 0 1.5px var(--tiger)}
+.create-card:hover .create-ph{background:var(--tiger-soft);border-style:solid}
+.create-card .card-title{font-size:13px}
+/* offer lines start with someone's netid ("kj4821 offered $22"): leave its case alone */
+:where(.wf) .offer-state::first-letter{text-transform:none!important}
+
+/* people's names can hold any letter; the free (personal-use) Merchande file
+   swaps some for a "PERSONAL USE ONLY" ad, so names use Rubik Black instead */
+.seller-name{font-family:var(--font-display),sans-serif;font-weight:900;letter-spacing:.01em}
+
+/* the hover buttons float over the strip under the photo without taking up
+   room, so a card never changes size when you hover it (they used to stretch
+   cards with one-line titles by a few pixels on narrower screens) */
+@media (hover:hover){
+  .card.has-hover:hover .card-hover,.card.has-hover:focus-within .card-hover{
+    height:0;padding:0;overflow:visible;transform:translateY(8px);
+  }
+}
+
+/* every card is the same size: the strip under the photo has a fixed height
+   that fits a two-line name plus one line of details; longer names end in "…"
+   (the listing page shows the whole thing) */
+.card .card-text{height:64px;min-height:0;box-sizing:border-box}
+.card .card-words{min-width:0}
+.card .card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.card .card-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* …and the photo box always keeps its 291:255 shape instead of stretching
+   to match a taller neighbour in the row */
+.card>.ph{align-self:start}
+.card{grid-template-rows:auto 64px;grid-template-columns:minmax(0,1fr);align-content:start}
+
+/* cart: My offers on top, Saved underneath */
+.cart-saved{margin-top:24px}
+
+/* sign-in page: just the logo and a compact button, no box around it */
+.signin-btn{width:280px;max-width:100%;box-sizing:border-box;height:56px;padding-inline:36px;justify-content:center;font-size:18px;letter-spacing:.06em;margin-top:24px}

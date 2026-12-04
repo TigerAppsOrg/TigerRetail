@@ -73,6 +73,8 @@ export interface ProfileInput {
   /* only present when the form had the "about you" fields (the profile page,
      not onboarding), so onboarding can never blank them */
   about?: AboutInput;
+  /* only present from the seller page's "show with profile" switches */
+  visibility?: { showPhone: boolean; showBuilding: boolean };
 }
 export interface AboutInput {
   displayName: string | null;
@@ -112,8 +114,13 @@ export function parseProfile(f: { get(name: string): FormDataEntryValue | null; 
     about = { displayName: displayName || null, bio: bio || null };
   }
 
+  const visibility = f.get("visibility") !== null ? { showPhone: f.get("showPhone") === "on", showBuilding: f.get("showBuilding") === "on" } : undefined;
+
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { phone: phone!, payments: (pay as { value: Payment[] }).value, building, roomDirections, ...(about ? { about } : {}) } };
+  return {
+    ok: true,
+    value: { phone: phone!, payments: (pay as { value: Payment[] }).value, building, roomDirections, ...(about ? { about } : {}), ...(visibility ? { visibility } : {}) },
+  };
 }
 
 /* ---- sell step 1: how buyers reach you about this batch ---- */

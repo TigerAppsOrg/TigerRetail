@@ -30,7 +30,7 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/profile">["
       <div>
         <h1 className="sec-title">your profile</h1>
         <p className="sub" style={{ marginTop: 4 }}>
-          only you see this page. people see you as <b>{personLabel(user)}</b>.
+          Only you see this page. People see you as <b>{personLabel(user)}</b>.
         </p>
       </div>
       {isAdmin(user.netid) && (

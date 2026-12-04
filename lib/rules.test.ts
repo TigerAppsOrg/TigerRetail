@@ -58,7 +58,7 @@ describe("parsePayments", () => {
   it("needs a handle where buyers have to send money", () => {
     expect(parsePayments([{ id: "venmo", handle: "" }, { id: "zelle", handle: "" }])).toEqual({
       ok: false,
-      errors: { payments: "Add zelle and venmo details so buyers know where to send it." },
+      errors: { payments: "Add Zelle and Venmo details so buyers know where to send it." },
     });
   });
 });

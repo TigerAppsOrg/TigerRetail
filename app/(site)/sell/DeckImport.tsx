@@ -8,9 +8,9 @@ export function DeckImport() {
   const [state, action, pending] = useActionState<DeckState, FormData>(importOwnDeckAction, undefined);
   return (
     <form action={action} className="blk contactbox" style={{ gap: 10, marginBottom: 22 }}>
-      <h3 style={{ margin: 0 }}>have your sale in google slides?</h3>
+      <h3 style={{ margin: 0 }}>Have your sale in Google Slides?</h3>
       <p className="sub" style={{ margin: 0 }}>
-        paste the link and we&rsquo;ll turn every item into a listing: photos, prices, sizes. sold ones are skipped. you check them before anything is posted.
+        paste the link and we&rsquo;ll turn every item into a listing: photos, prices, sizes. Sold ones are skipped. You check them before anything is posted.
       </p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <input
@@ -23,7 +23,7 @@ export function DeckImport() {
           disabled={pending}
         />
         <button className="btn btn-primary" disabled={pending}>
-          {pending ? "reading your slides… (a big deck takes a few minutes)" : "read my slides"}
+          {pending ? "Reading your slides… (a big deck takes a few minutes)" : "Read my slides"}
         </button>
       </div>
       <p className="sub" style={{ margin: 0, fontSize: 12.5 }}>

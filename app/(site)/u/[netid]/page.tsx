@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getViewer } from "@/lib/auth";
 import { publicProfile } from "@/lib/data";
-import { personLabel } from "@/lib/rules";
+import { formatPhone, personLabel } from "@/lib/rules";
 import { Avatar } from "../../_components/Avatar";
 import { ListingCard } from "../../_components/ListingCard";
 
@@ -37,7 +37,7 @@ async function Person({ params }: { params: PageProps<"/u/[netid]">["params"] })
             {personLabel(p.person)}
           </h1>
           <p className="sub" style={{ margin: "4px 0 0" }}>
-            {[p.person.displayName ? p.person.netid : null, p.building ? `lives in ${p.building}` : null].filter(Boolean).join(" · ")}
+            {[p.person.displayName ? p.person.netid : null, p.building ? `Lives in ${p.building}` : null, p.phone ? formatPhone(p.phone) : null].filter(Boolean).join(" · ")}
           </p>
           {p.bio && (
             <p className="desc" style={{ margin: "8px 0 0" }}>
