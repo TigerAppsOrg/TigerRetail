@@ -15,10 +15,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Brand display fonts. The files live in public/fonts, which is kept out of
-   git: both are licensed fonts (Merchande Print Sans is personal-use only,
-   CC Mr Mamoulian Blather is a Comicraft font) and need commercial licenses
-   before they ship. Without the files, everything falls back to Rubik. */
+/* Brand display fonts, served from public/fonts: Merchande Print Sans
+   (Tom Chalky) for headings and CC Mr Mamoulian Blather (Comicraft) for
+   prices. This free Merchande file has no digits (they show a "personal use"
+   mark), so text with numbers uses Rubik. Without a file, Rubik takes over. */
 @font-face {
   font-family: "Merchande Print Sans";
   src: url("/fonts/merchande-print-sans.otf") format("opentype");
