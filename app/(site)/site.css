@@ -416,21 +416,9 @@
   border-radius:999px;background:var(--unread);color:#fff;border:2px solid var(--paper);
   font-style:normal;font-size:10px;font-weight:500;line-height:14px;text-align:center;
 }
-/* SELL: the one filled button, now in the logo's blue and bigger */
-.pill-sell{background:var(--blue);color:#fff;font-size:16px;padding:8px 20px;border-radius:4px;letter-spacing:.08em}
+/* SELL: the one filled button, bigger (the team will revisit the icons) */
+.pill-sell{font-size:16px;padding:8px 20px;border-radius:4px;letter-spacing:.08em}
 .nav-signin{font-size:15px;padding:6px 14px}
-/* the store button opens the account menu */
-.shop-btn{display:inline-flex;align-items:center;gap:6px;color:var(--tiger);border:1.5px solid transparent;border-radius:999px;padding:3px 6px 3px 8px}
-/* each Icon is a display:contents span, so pick the svgs by their span */
-.shop-btn>:first-child svg{width:26px;height:26px}
-.shop-btn>:last-child svg{width:14px;height:14px}
-.shop-btn:hover,.shop-btn[aria-expanded=true],.shop-btn.active{border-color:var(--tiger);background:var(--tiger-soft)}
-.shop-btn .avatar{background:var(--paper);border:1.5px solid var(--tiger);font-weight:400;letter-spacing:.04em;text-transform:uppercase}
-.me-panel{min-width:230px;padding:6px}
-.me-panel a,.me-panel button{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:9px 10px}
-.me-panel svg{width:18px;height:18px;flex:none}
-.me-panel small{margin-left:auto;font-size:10.5px;color:var(--muted);letter-spacing:.03em;text-transform:none}
-.me-panel form{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 /* search spans the page under the nav */
 .searchrow{max-width:1280px;margin:0 auto;padding:0 28px 14px}
 .searchrow .navsearch{flex:none;width:100%;max-width:none;height:44px;padding:0 5px 0 16px;gap:10px;border-width:2px}
@@ -454,7 +442,6 @@
   .nav-cats{gap:18px;overflow-x:auto}
   .cat-btn{font-size:15px}
   .nav-logo img{height:28px}
-  .shop-btn{padding:2px 4px}
   .nav-ico{width:36px;height:36px}
   .nav-ico svg{width:24px;height:24px}
   .searchrow .navsearch{height:40px}
@@ -552,8 +539,6 @@
 /* names stop at two lines even where -webkit-line-clamp doesn't take (this
    Chrome computes the -webkit-box rule away); the bigger tag left them less room */
 .card .card-title{max-height:calc(2 * 1.3em);overflow:hidden}
-.me-panel{min-width:290px}
-.me-panel a,.me-panel button{white-space:nowrap}
 /* phones: a smaller tag, so a two-column card keeps room for the name */
 @media(max-width:620px){
   .ptag{height:26px;min-width:0;font-size:16px;padding:2px 6px 2px 5px}
