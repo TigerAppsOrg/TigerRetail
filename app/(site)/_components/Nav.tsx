@@ -1,11 +1,11 @@
 "use client";
 /* The dePAWp nav (feedback round: everything bigger, search on its own row):
-     dePAWp   ALL CLOTHES DORM SCHOOL OTHER        messages•  SELL  [store (AS) ▾]
+     dePAWp   ALL CLOTHES DORM SCHOOL OTHER     messages•  my shop  cart  SELL  (AS)
      [ search everything: try "blue sweater"                              SEARCH ]
-   The categories are the shop groups (lib/shopGroups). The store button is
-   the one place for your account: my shop, my cart, account settings, sign
-   out (it used to be three icons plus the initials menu). Unread messages
-   get a red dot and count. On phones the categories wrap under the logo. */
+   The categories are the shop groups (lib/shopGroups). The icons stay as the
+   design has them for now (the team will revisit them); the initials circle
+   opens a small menu with your profile and sign out. Unread messages get a
+   red dot and count. On phones the categories wrap under the logo. */
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -84,11 +84,17 @@ export function Nav({ me, unread: initialUnread = 0 }: { me: NavPerson | null; u
               </i>
             )}
           </Link>
+          <Link className={`nav-ico ${path === "/me" ? "active" : ""}`} href="/me" aria-label="my shop" title="my shop">
+            <Icon name="store" />
+          </Link>
+          <Link className={`nav-ico ${path === "/cart" ? "active" : ""}`} href="/cart" aria-label="my shopping cart" title="my shopping cart">
+            <Icon name="cart" />
+          </Link>
           <Link className={`pill-sell ${path.startsWith("/sell") ? "active" : ""}`} href="/sell">
             sell
           </Link>
           {me ? (
-            <ShopMenu me={me} active={path === "/me" || path === "/cart" || path === "/profile"} />
+            <ProfileMenu me={me} active={path === "/profile"} />
           ) : (
             <Link className="nav-signin" href="/login">
               sign in
@@ -114,8 +120,8 @@ export function Nav({ me, unread: initialUnread = 0 }: { me: NavPerson | null; u
   );
 }
 
-/* the store button: everything that's yours, in one menu */
-function ShopMenu({ me, active }: { me: NavPerson; active: boolean }) {
+/* the initials circle: your profile, or sign out */
+function ProfileMenu({ me, active }: { me: NavPerson; active: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -131,21 +137,13 @@ function ShopMenu({ me, active }: { me: NavPerson; active: boolean }) {
   }, [open]);
   return (
     <div className="me-menu" ref={ref}>
-      <button className={`shop-btn ${active ? "active" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-label="my shop and account" onClick={() => setOpen(!open)}>
-        <Icon name="store" />
-        <Avatar person={me} size={30} />
-        <Icon name="down" />
+      <button className={`me-link ${active ? "active" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-label="your account" onClick={() => setOpen(!open)}>
+        <Avatar person={me} size={38} />
       </button>
       {open && (
         <div className="me-panel" role="menu">
-          <Link role="menuitem" href="/me" onClick={() => setOpen(false)}>
-            <Icon name="store" /> my shop <small>what I&rsquo;m selling</small>
-          </Link>
-          <Link role="menuitem" href="/cart" onClick={() => setOpen(false)}>
-            <Icon name="cart" /> my cart <small>what I&rsquo;m buying</small>
-          </Link>
           <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}>
-            <Icon name="pencil" /> account settings
+            profile
           </Link>
           <form action="/api/auth/logout" method="post">
             <button role="menuitem" type="submit">
