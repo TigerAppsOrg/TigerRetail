@@ -9,25 +9,40 @@
    needs the text half, indexing photos only the vision half.
 
    No "server-only" import: scripts/semantic-eval.mjs runs this under plain
-   Node. The app only imports it from server code (lib/data). */
-import { AutoProcessor, AutoTokenizer, CLIPTextModelWithProjection, CLIPVisionModelWithProjection, RawImage, env as hf } from "@huggingface/transformers";
+   Node. The app only imports it from server code (lib/data).
+
+   transformers.js (and its native onnxruntime and sharp bindings) is loaded
+   on first use, not when this module loads. lib/data imports this file and
+   every page imports lib/data, so a library that can't load (as on the first
+   deploy, when the build left out onnxruntime-common's CommonJS files) must
+   fail one search, which then says so, not every page on the site. */
+import type * as Transformers from "@huggingface/transformers";
 import { normalize } from "./semanticRank";
 
 export const EMBED_MODEL = "Xenova/clip-vit-base-patch32";
 const DTYPE = "q8";
-if (process.env.EMBED_CACHE_DIR) hf.cacheDir = process.env.EMBED_CACHE_DIR;
 
-type TextHalf = { tokenizer: Awaited<ReturnType<typeof AutoTokenizer.from_pretrained>>; model: Awaited<ReturnType<typeof CLIPTextModelWithProjection.from_pretrained>> };
-type VisionHalf = { processor: Awaited<ReturnType<typeof AutoProcessor.from_pretrained>>; model: Awaited<ReturnType<typeof CLIPVisionModelWithProjection.from_pretrained>> };
+type T = typeof Transformers;
+type TextHalf = { tokenizer: Awaited<ReturnType<T["AutoTokenizer"]["from_pretrained"]>>; model: Awaited<ReturnType<T["CLIPTextModelWithProjection"]["from_pretrained"]>> };
+type VisionHalf = { processor: Awaited<ReturnType<T["AutoProcessor"]["from_pretrained"]>>; model: Awaited<ReturnType<T["CLIPVisionModelWithProjection"]["from_pretrained"]>> };
+
+async function lib(): Promise<T> {
+  const t = await import("@huggingface/transformers");
+  if (process.env.EMBED_CACHE_DIR) t.env.cacheDir = process.env.EMBED_CACHE_DIR;
+  return t;
+}
 
 // one copy per server process (dev reloads modules: keep it on globalThis)
 const g = globalThis as unknown as { __trClipText?: Promise<TextHalf>; __trClipVision?: Promise<VisionHalf> };
 
 function textHalf(): Promise<TextHalf> {
-  g.__trClipText ??= (async () => ({
-    tokenizer: await AutoTokenizer.from_pretrained(EMBED_MODEL),
-    model: await CLIPTextModelWithProjection.from_pretrained(EMBED_MODEL, { dtype: DTYPE }),
-  }))().catch((e) => {
+  g.__trClipText ??= (async () => {
+    const { AutoTokenizer, CLIPTextModelWithProjection } = await lib();
+    return {
+      tokenizer: await AutoTokenizer.from_pretrained(EMBED_MODEL),
+      model: await CLIPTextModelWithProjection.from_pretrained(EMBED_MODEL, { dtype: DTYPE }),
+    };
+  })().catch((e) => {
     g.__trClipText = undefined; // let the next search retry instead of caching the failure
     throw e;
   });
@@ -35,10 +50,13 @@ function textHalf(): Promise<TextHalf> {
 }
 
 function visionHalf(): Promise<VisionHalf> {
-  g.__trClipVision ??= (async () => ({
-    processor: await AutoProcessor.from_pretrained(EMBED_MODEL),
-    model: await CLIPVisionModelWithProjection.from_pretrained(EMBED_MODEL, { dtype: DTYPE }),
-  }))().catch((e) => {
+  g.__trClipVision ??= (async () => {
+    const { AutoProcessor, CLIPVisionModelWithProjection } = await lib();
+    return {
+      processor: await AutoProcessor.from_pretrained(EMBED_MODEL),
+      model: await CLIPVisionModelWithProjection.from_pretrained(EMBED_MODEL, { dtype: DTYPE }),
+    };
+  })().catch((e) => {
     g.__trClipVision = undefined;
     throw e;
   });
@@ -59,6 +77,7 @@ export async function embedText(query: string): Promise<Float32Array> {
 /* bytes of a JPEG/PNG/WebP photo */
 export async function embedImage(bytes: ArrayBuffer | Blob): Promise<Float32Array> {
   const { processor, model } = await visionHalf();
+  const { RawImage } = await lib();
   const image = await RawImage.read(bytes instanceof Blob ? bytes : new Blob([bytes]));
   const inputs = await processor(image);
   const { image_embeds } = await model(inputs);
