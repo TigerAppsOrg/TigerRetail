@@ -13,7 +13,8 @@ export function SellerPrefs({ defaults, showPhone, showBuilding }: { defaults: P
   const v = state?.values;
   const e = state?.errors ?? {};
   return (
-    <form action={action} className="prefs">
+    // same as ProfileForm: don't let React's post-action reset wipe the pickup spot
+    <form action={action} className="prefs" onReset={(e) => e.preventDefault()}>
       <input type="hidden" name="next" value="/me" />
       <input type="hidden" name="visibility" value="1" />
       <div className="prefs-col">
