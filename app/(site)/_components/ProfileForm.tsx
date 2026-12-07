@@ -37,7 +37,14 @@ export function ProfileForm({
   const e = state?.errors ?? {};
 
   return (
-    <form action={action} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <form
+      action={action}
+      // React resets a form after its action runs. When the action comes back
+      // with an error that wiped what you'd entered: the dorm <select> went
+      // back to "pick your building". Keep the form as you left it instead.
+      onReset={(e) => e.preventDefault()}
+      style={{ display: "flex", flexDirection: "column", gap: 16 }}
+    >
       <input type="hidden" name="next" value={next} />
       {about && (
         <>
