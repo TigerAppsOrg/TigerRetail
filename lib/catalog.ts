@@ -27,6 +27,15 @@ export function inDept(l: { section: string; dept: string }, dept: string): bool
   return dept === "unisex" ? l.dept === "unisex" : l.dept === dept || l.dept === "unisex";
 }
 
+/* Gender is multi-select: an item shows if it fits any department picked.
+   None picked means all. */
+export const inDepts = (l: { section: string; dept: string }, depts: readonly string[]) => !depts.length || depts.some((d) => inDept(l, d));
+/* ?dept= values from the URL, in catalog order, unknown ones dropped */
+export const deptsFromParam = (v: string | string[] | undefined): string[] => {
+  const raw = Array.isArray(v) ? v : v ? [v] : [];
+  return APPAREL_DEPTS.filter((d) => raw.includes(d));
+};
+
 /* ---- sizing: clothing has no single size axis ---- */
 export const ALPHA_SIZES = ["x-small", "small", "medium", "large", "x-large", "xx-large"];
 export const NUM_SIZES = ["00 (w)", "0 (w)", "2 (w)", "4 (w)", "6 (w)", "8 (w)", "10 (w)", "12 (w)", "14 (w)", "16 (w)"];
@@ -141,27 +150,22 @@ export interface Payment {
 export const paymentLabel = (p: Payment) => (p.handle ? `${p.id} ${p.handle}` : p.id);
 
 /* ---- browse: filters + sort, same model on home and browse ---- */
-export const PRICE_BANDS: [string, string][] = [
-  ["u15", "under $15"],
-  ["15-30", "$15 – $30"],
-  ["30-50", "$30 – $50"],
-  ["50+", "$50 and up"],
-];
-export const inBand = (dollars: number, band: string) =>
-  band === "u15" ? dollars < 15 : band === "15-30" ? dollars >= 15 && dollars < 30 : band === "30-50" ? dollars >= 30 && dollars < 50 : dollars >= 50;
-
+/* price is a min/max range (?pmin=10&pmax=30, whole dollars), not bands */
 export const SORTS: [string, string][] = [
   ["recency", "Newest"],
-  ["price-asc", "Low to high"],
-  ["price-desc", "High to low"],
+  ["oldest", "Oldest"],
+  ["price-asc", "Price: low to high"],
+  ["price-desc", "Price: high to low"],
 ];
+/* only while searching: how well the words fit the photo and title */
+export const SEARCH_SORT: [string, string] = ["relevance", "Best match"];
 
 /* the colour a seller picks for an item (optional; older listings have none) */
 export const COLORS = ["black", "white", "gray", "cream", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", "multi"] as const;
 
-export const FACETS = ["size", "brand", "price", "condition", "occasion", "color"] as const;
+export const FACETS = ["size", "brand", "condition", "occasion", "color"] as const;
 export type Facet = (typeof FACETS)[number];
-export type Filters = Record<Facet, string[]> & { sort: string };
+export type Filters = Record<Facet, string[]> & { sort: string; pmin: number | null; pmax: number | null };
 
 export interface Browsable {
   priceCents: number;
@@ -177,7 +181,8 @@ export function applyFilters<T extends Browsable>(list: T[], f: Filters): T[] {
   let r = list;
   if (f.size.length) r = r.filter((l) => f.size.includes(l.sizeFacet));
   if (f.brand.length) r = r.filter((l) => f.brand.includes(l.brand));
-  if (f.price.length) r = r.filter((l) => f.price.some((b) => inBand(l.priceCents / 100, b)));
+  if (f.pmin !== null) r = r.filter((l) => l.priceCents >= f.pmin! * 100);
+  if (f.pmax !== null) r = r.filter((l) => l.priceCents <= f.pmax! * 100);
   if (f.condition.length) r = r.filter((l) => f.condition.includes(l.condition));
   if (f.occasion.length) r = r.filter((l) => f.occasion.includes(l.occasion));
   if (f.color.length) r = r.filter((l) => f.color.includes(l.color));
@@ -188,6 +193,7 @@ export function sortList<T extends Browsable>(list: T[], sort: string): T[] {
   const r = [...list];
   if (sort === "price-asc") return r.sort((a, b) => a.priceCents - b.priceCents);
   if (sort === "price-desc") return r.sort((a, b) => b.priceCents - a.priceCents);
+  if (sort === "oldest") return r.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return r.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -201,7 +207,6 @@ export function facetOptions(base: Browsable[], f: Filters): Partial<Record<Face
   if (useful(sizes, "size")) out.size = sizes;
   const brands = uniq((l) => l.brand).sort();
   if (useful(brands, "brand")) out.brand = brands;
-  out.price = PRICE_BANDS.map(([k]) => k); // price is always offered
   const conds = CONDITIONS.filter((c) => base.some((l) => l.condition === c));
   if (useful(conds, "condition")) out.condition = conds;
   const occ = uniq((l) => l.occasion).filter((o) => o !== "none").sort();
@@ -217,10 +222,26 @@ export function filtersFromParams(q: Record<string, string | string[] | undefine
     const v = q[k];
     return (Array.isArray(v) ? v : v ? [v] : []).filter((x) => x && x !== "all");
   };
-  const sort = typeof q.sort === "string" && SORTS.some(([k]) => k === q.sort) ? q.sort : "recency";
-  return { size: list("size"), brand: list("brand"), price: list("price"), condition: list("condition"), occasion: list("occasion"), color: list("color"), sort };
+  const sort = typeof q.sort === "string" && [...SORTS, SEARCH_SORT].some(([k]) => k === q.sort) ? q.sort : "recency";
+  const dollars = (k: string) => {
+    const v = q[k];
+    const n = typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  };
+  let pmin = dollars("pmin");
+  let pmax = dollars("pmax");
+  if (pmin !== null && pmax !== null && pmin > pmax) [pmin, pmax] = [pmax, pmin]; // typed backwards: still a range
+  return { size: list("size"), brand: list("brand"), condition: list("condition"), occasion: list("occasion"), color: list("color"), sort, pmin, pmax };
 }
-export const activeCount = (f: Filters) => FACETS.reduce((n, k) => n + f[k].length, 0);
+export const activeCount = (f: Filters) => FACETS.reduce((n, k) => n + f[k].length, 0) + (f.pmin !== null ? 1 : 0) + (f.pmax !== null ? 1 : 0);
+
+/* Title search: every word of the query appears (a trailing plural "s"
+   optional), so "blue sweaters" finds "sweater, blue". */
+export function keywordMatch(text: string, query: string): boolean {
+  const hay = text.toLowerCase();
+  const words = query.toLowerCase().split(/[^a-z0-9']+/).filter(Boolean);
+  return words.length > 0 && words.every((w) => hay.includes(w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
+}
 
 /* ---- category guess from an item's name (sell flow) ----
    First rule with a matching word wins, so specific phrases ("lab coat",

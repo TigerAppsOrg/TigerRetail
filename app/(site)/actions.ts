@@ -99,6 +99,8 @@ export async function publishBatchAction(f: FormData): Promise<PublishResult> {
     return { ok: false, form: `Publishing failed, nothing was posted: ${e instanceof Error ? e.message : e}` };
   }
   await data.saveDefaultPayments(user.netid, c.value.payments);
+  // photo search: index the new photos once the seller has their answer
+  after(() => data.indexMissingEmbeddings({ listingIds: ids }));
   revalidatePath("/", "layout");
   const published = await Promise.all(ids.map((id) => data.getListing(id)));
   return { ok: true, listings: published.filter((l): l is NonNullable<typeof l> => l !== null) };
@@ -138,6 +140,7 @@ export async function updateListingAction(f: FormData): Promise<EditResult> {
   } catch (e) {
     return { ok: false, form: `Couldn't save: ${e instanceof Error ? e.message : e}` };
   }
+  after(() => data.indexMissingEmbeddings({ listingIds: [id] })); // any photos the edit added
   revalidatePath("/", "layout");
   return { ok: true };
 }

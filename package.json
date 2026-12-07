@@ -21,6 +21,7 @@
     "@anthropic-ai/sdk": "^0.135.0",
     "@arcgis/core": "^5.1.27",
     "@aws-sdk/client-s3": "^3.1155.0",
+    "@huggingface/transformers": "^4.3.2",
     "fflate": "^0.8.3",
     "iron-session": "^9.0.1",
     "next": "16.4.0",

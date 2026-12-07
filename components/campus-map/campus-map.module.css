@@ -41,6 +41,11 @@
   font: inherit;
   color: var(--ink);
 }
+/* embedded under a page's own filter row: no filter column */
+.root.bare {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .root :focus-visible {
   outline: 2px solid var(--tiger);
   outline-offset: 2px;
@@ -752,5 +757,15 @@
 @media (prefers-reduced-motion: reduce) {
   .gallery {
     animation: none;
+  }
+}
+
+/* filters outside (browse's map view): with no filter panel on the left, the
+   status banner would sit centred under the Nearby card on the right; centre
+   it in the room left of the card instead */
+@media (min-width: 821px) {
+  .bare .banner {
+    left: calc((100% - 328px) / 2);
+    max-width: calc(100% - 360px);
   }
 }

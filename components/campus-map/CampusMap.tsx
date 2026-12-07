@@ -29,12 +29,16 @@ export interface CampusMapProps {
   acceptedSellerIds?: string[];
   onOpenListing: (l: Listing) => void;
   onOpenSeller: (s: Seller) => void;
+  /* The page already filtered `listings` with its own controls (browse's
+     filter row), so the map shows no filter panel of its own: one set of
+     filters, not two. Pins show item photos as if a filter were on. */
+  filtersOutside?: boolean;
 }
 
 const PANEL_RESERVE = 328; // the Nearby/Directions card + its margin, on wide screens
 const SELLER_SCALE = 4_000; // close enough that every seller is their own dot
 
-export default function CampusMap({ sellers, listings, acceptedSellerIds = [], onOpenListing, onOpenSeller }: CampusMapProps) {
+export default function CampusMap({ sellers, listings, acceptedSellerIds = [], onOpenListing, onOpenSeller, filtersOutside = false }: CampusMapProps) {
   const mapEl = useRef<HTMLDivElement>(null);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [buildings, setBuildings] = useState<Building[] | null>(null);
@@ -85,7 +89,7 @@ export default function CampusMap({ sellers, listings, acceptedSellerIds = [], o
   }, [listings]);
 
   const selectedPin = pins.find((p) => p.seller.id === selectedId) ?? null;
-  const itemFilter = hasItemFilter(filters);
+  const itemFilter = filtersOutside || hasItemFilter(filters);
 
   const onMapClick = useCallback((view: MapView, hit: MapHit) => {
     if (hit.kind === "zoom") {
@@ -151,25 +155,29 @@ export default function CampusMap({ sellers, listings, acceptedSellerIds = [], o
   };
 
   return (
-    <div className={s.root}>
-      <FilterPanel
-        filters={filters}
-        onChange={changeFilters}
-        buildings={buildings ?? []}
-        sellersByCollege={sellersByCollege}
-        sellerCount={pins.length}
-        itemCount={itemCount}
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-      />
+    <div className={`${s.root} ${filtersOutside ? s.bare : ""}`}>
+      {!filtersOutside && (
+        <FilterPanel
+          filters={filters}
+          onChange={changeFilters}
+          buildings={buildings ?? []}
+          sellersByCollege={sellersByCollege}
+          sellerCount={pins.length}
+          itemCount={itemCount}
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
       {filtersOpen && <div className={s.fveil} onClick={() => setFiltersOpen(false)} aria-hidden />}
 
       <div className={s.stage}>
         <div ref={mapEl} className={s.map} />
 
-        <button className={s.fbtn} onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}>
-          Filters
-        </button>
+        {!filtersOutside && (
+          <button className={s.fbtn} onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}>
+            Filters
+          </button>
+        )}
 
         {error ? (
           <div className={s.error} role="alert">

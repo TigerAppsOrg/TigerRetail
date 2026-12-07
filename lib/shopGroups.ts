@@ -1,4 +1,4 @@
-/* The shopper's top-level categories (the nav's ALL · CLOTHES · DORM · SCHOOL · MISC).
+/* The shopper's top-level categories (the nav's ALL · CLOTHES · DORM · SCHOOL · OTHER).
    Each groups one or more catalog sections and decides its own sidebar: which
    "category" checkboxes it lists and which filters it offers. Listings keep
    their section and sub; this is only how browsing slices them. */
@@ -23,7 +23,7 @@ export interface ShopGroup {
   sections: Section[];
   categories: CategoryOption[];
   facets: Facet[]; // sidebar filters, in order, after CATEGORY
-  departments: boolean; // the ALL · W · M · UNISEX switch
+  departments: boolean; // the ALL · W · M · UNISEX switch (pick any)
 }
 
 export const SHOP_GROUPS: ShopGroup[] = [
@@ -36,10 +36,11 @@ export const SHOP_GROUPS: ShopGroup[] = [
       { label: "clothes", section: "clothing", alsoSections: ["special occasions", "jewelry"] },
       { label: "dorm", section: "dorm" },
       { label: "school", section: "school supplies" },
-      { label: "misc", section: "everything else" },
+      { label: "other", section: "everything else" },
     ],
-    facets: ["color", "brand", "condition"],
-    departments: false,
+    // feedback round: size and gender on ALL too (it holds every piece of clothing)
+    facets: ["size", "color", "brand", "condition"],
+    departments: true,
   },
   {
     id: "clothes",
@@ -56,7 +57,7 @@ export const SHOP_GROUPS: ShopGroup[] = [
       { label: "bags & accessories", section: "clothing", subs: ["bags & accessories"] },
       { label: "jewelry", section: "jewelry" },
     ],
-    facets: ["color", "brand", "size", "occasion"],
+    facets: ["size", "color", "brand", "occasion"],
     departments: true,
   },
   {
@@ -91,7 +92,7 @@ export const SHOP_GROUPS: ShopGroup[] = [
   },
   {
     id: "misc",
-    label: "misc.",
+    label: "other", // was "misc.": the feedback found it unclear
     sections: ["everything else"],
     categories: [], // one kind of thing: no category list
     facets: ["color", "brand", "condition"],

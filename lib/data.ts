@@ -6,12 +6,15 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Listing as MapListing, Section, Seller as MapSeller } from "@/components/campus-map/types";
 import { sql, type Row } from "./db";
+import { EMBED_MODEL, embedImage, embedText } from "./semantic";
+import { scoreListings, semanticMatches } from "./semanticRank";
 import { AVATAR_BUCKET, avatarUrl, PHOTO_BUCKET, photoUrl, remove, upload } from "./storage";
 import {
   activeCount,
   applyFilters,
   facetOptions,
-  inDept,
+  inDepts,
+  keywordMatch,
   sortList,
   type Condition,
   type Facet,
@@ -235,9 +238,9 @@ export async function recentListings(limit = 60): Promise<Listing[]> {
 export interface BrowseQuery {
   sections?: string[]; // the shop group's sections (empty = everything)
   categories?: CategoryOption[]; // any of these sidebar categories (empty = the whole group)
-  tab?: "all" | "new" | "foryou";
+  tab?: "all" | "foryou";
   viewer?: string | null; // the signed-in netid, for "for you"
-  dept: string;
+  depts: string[]; // any of these departments (empty = all)
   q?: string;
   filters: Filters;
   limit: number;
@@ -248,13 +251,15 @@ export interface BrowseResult {
   total: number;
   options: Partial<Record<Facet, string[]>>;
   activeFilters: number;
+  /* set when a search couldn't look at photos (the model failed to load):
+     results are title matches only, and the page says so */
+  photoSearchError?: string;
 }
 
 /* Browse. The shop group's sections narrow in SQL; categories, department,
    search, the tabs and the sidebar filters run here and in lib/catalog.
    Fine up to a few thousand live listings; past that, move them into SQL. */
 const BROWSE_CAP = 2000;
-const NEW_DAYS = 7;
 export async function browse(qry: BrowseQuery): Promise<BrowseResult> {
   const q0 = sql();
   const rows = await step("browse", () => q0<Row[]>`
@@ -264,17 +269,90 @@ export async function browse(qry: BrowseQuery): Promise<BrowseResult> {
     order by created_at desc
     limit ${BROWSE_CAP}`);
 
-  let base = rows.map(toListing).filter((l) => inDept(l, qry.dept));
+  let base = rows.map(toListing).filter((l) => inDepts(l, qry.depts));
   if (qry.categories?.length) base = base.filter((l) => qry.categories!.some((c) => inCategory(l, c)));
-  const q = qry.q?.trim().toLowerCase();
-  if (q) base = base.filter((l) => `${l.title} ${l.brand} ${l.sub}`.toLowerCase().includes(q));
-  // NEWLY ADDED: the last week. FOR YOU: a placeholder until there's something
-  // to personalise on; for now it leaves out your own listings.
-  if (qry.tab === "new") base = base.filter((l) => Date.now() - Date.parse(l.createdAt) < NEW_DAYS * 86_400_000);
+  // FOR YOU: a placeholder until there's something to personalise on; for
+  // now it leaves out your own listings. (NEWLY ADDED is gone: sort by newest.)
   if (qry.tab === "foryou" && qry.viewer) base = base.filter((l) => l.sellerNetid !== qry.viewer);
+  const q = qry.q?.trim();
+  let relevance: Map<string, number> | null = null;
+  let photoSearchError: string | undefined;
+  if (q) {
+    const keyword = new Set(base.filter((l) => keywordMatch(`${l.title} ${l.brand} ${l.sub} ${l.description ?? ""}`, q)).map((l) => l.id));
+    let scores = new Map<string, number>();
+    let semantic: string[] = [];
+    try {
+      scores = await photoScores(q, base.map((l) => l.id));
+      semantic = semanticMatches(scores);
+    } catch (e) {
+      photoSearchError = e instanceof Error ? e.message : String(e);
+      console.error(`[search] photo search failed for "${q}", showing title matches only: ${photoSearchError}`);
+    }
+    const hit = new Set([...keyword, ...semantic]);
+    base = base.filter((l) => hit.has(l.id));
+    // best match: how well the photo fits the words, with a title match counting extra
+    relevance = new Map(base.map((l) => [l.id, (scores.get(l.id) ?? 0) + (keyword.has(l.id) ? 0.1 : 0)]));
+  }
 
-  const all = sortList(applyFilters(base, qry.filters), qry.filters.sort);
-  return { items: all.slice(0, qry.limit), matches: all, total: all.length, options: facetOptions(base, qry.filters), activeFilters: activeCount(qry.filters) };
+  const filtered = applyFilters(base, qry.filters);
+  const all =
+    qry.filters.sort === "relevance" && relevance
+      ? [...filtered].sort((a, b) => relevance.get(b.id)! - relevance.get(a.id)! || b.createdAt.localeCompare(a.createdAt))
+      : sortList(filtered, qry.filters.sort);
+  return { items: all.slice(0, qry.limit), matches: all, total: all.length, options: facetOptions(base, qry.filters), activeFilters: activeCount(qry.filters), photoSearchError };
+}
+/* ---- semantic (photo) search ---- */
+
+/* How well each listing's photos fit the query (best photo per listing).
+   Listings whose photos aren't indexed yet just aren't scored. */
+async function photoScores(query: string, listingIds: string[]): Promise<Map<string, number>> {
+  if (!listingIds.length) return new Map();
+  const [vector, rows] = await Promise.all([
+    step("embed search text", () => embedText(query)),
+    step("load photo embeddings", () => sql()<Row[]>`
+      select listing_id, embedding from listing_photo_embeddings
+      where model = ${EMBED_MODEL} and listing_id in ${sql()(listingIds)}`),
+  ]);
+  return scoreListings(
+    vector,
+    rows.map((r) => ({ listingId: r.listing_id as string, vector: r.embedding as number[] })),
+  );
+}
+
+/* Index every listing photo that has no vector yet (new listings, imports,
+   edited photos). Photos are read back from the public photo URL, the same
+   bytes buyers see. Returns what it did; one bad photo doesn't stop the rest
+   but is reported. */
+export async function indexMissingEmbeddings(opts: { listingIds?: string[] } = {}): Promise<{ indexed: number; failed: { listingId: string; photo: string; error: string }[] }> {
+  const ids = opts.listingIds;
+  if (ids && !ids.length) return { indexed: 0, failed: [] };
+  const todo = await step("find unindexed photos", () => sql()<Row[]>`
+    select l.id, p.path from listings l, unnest(l.photo_paths) as p(path)
+    where l.status in ('active', 'review')
+      ${ids ? sql()`and l.id in ${sql()(ids)}` : sql()``}
+      and not exists (
+        select 1 from listing_photo_embeddings e
+        where e.listing_id = l.id and e.photo_path = p.path and e.model = ${EMBED_MODEL})`);
+  let indexed = 0;
+  const failed: { listingId: string; photo: string; error: string }[] = [];
+  for (const r of todo) {
+    const listingId = r.id as string;
+    const path = r.path as string;
+    try {
+      const res = await fetch(photoUrl(path));
+      if (!res.ok) throw new Error(`photo fetch ${res.status}`);
+      const vector = await embedImage(await res.arrayBuffer());
+      await sql()`
+        insert into listing_photo_embeddings (listing_id, photo_path, model, embedding)
+        values (${listingId}, ${path}, ${EMBED_MODEL}, ${sql().array([...vector])}::real[])
+        on conflict do nothing`;
+      indexed++;
+    } catch (e) {
+      failed.push({ listingId, photo: path, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  if (failed.length) console.error(`[embed] ${failed.length} photo(s) failed to index`, failed.slice(0, 5));
+  return { indexed, failed };
 }
 
 /* Contact details for one listing. Callers must have checked the viewer is
