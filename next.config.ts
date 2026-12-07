@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
       { source: "/basket", destination: "/cart", permanent: false }, // the basket was renamed the shopping cart
     ];
   },
+  // Photo search (lib/semantic) runs CLIP through onnxruntime-node, which
+  // loads its native binding by a computed path that Next's tracer can't
+  // follow. Ship it explicitly: Linux ARM64 only, matching the Graviton EC2
+  // instance (deploy/package.sh); other platforms run from node_modules.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./node_modules/onnxruntime-node/package.json",
+      "./node_modules/onnxruntime-node/dist/**/*",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**/*",
+    ],
+  },
   experimental: {
     // a sell batch posts every item's photos in one Server Action. Photos are
     // downscaled in the browser first (~0.3–0.6 MB each), so 25 MB is ~40 photos.

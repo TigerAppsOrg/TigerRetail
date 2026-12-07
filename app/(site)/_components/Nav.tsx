@@ -1,9 +1,11 @@
 "use client";
-/* The dePAWp nav, one row:
-     dePAWp   ALL CLOTHES DORM SCHOOL MISC.   (search)  messages  my shop  cart  SELL  (AS)
-   The categories are the shop groups (lib/shopGroups). The initials circle
-   opens a small menu with your profile and sign out. On phones the row
-   wraps: wordmark + icons, then search, then the categories. */
+/* The dePAWp nav (feedback round: everything bigger, search on its own row):
+     dePAWp   ALL CLOTHES DORM SCHOOL OTHER        messages•  SELL  [store (AS) ▾]
+     [ search everything: try "blue sweater"                              SEARCH ]
+   The categories are the shop groups (lib/shopGroups). The store button is
+   the one place for your account: my shop, my cart, account settings, sign
+   out (it used to be three icons plus the initials menu). Unread messages
+   get a red dot and count. On phones the categories wrap under the logo. */
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -68,41 +70,52 @@ export function Nav({ me, unread: initialUnread = 0 }: { me: NavPerson | null; u
             </Link>
           ))}
         </nav>
-        <form className="navsearch" role="search" action="/browse">
-          <Icon name="search" />
-          <input type="search" name="q" defaultValue={path === "/browse" ? (params.get("q") ?? "") : ""} aria-label="search listings" />
-        </form>
         <div className="nav-right">
-          <Link className={`nav-ico ${path.startsWith("/messages") ? "active" : ""}`} href="/messages" aria-label="messages" title="messages">
+          <Link
+            className={`nav-ico ${path.startsWith("/messages") ? "active" : ""}`}
+            href="/messages"
+            aria-label={unread > 0 ? `messages, ${unread} unread` : "messages"}
+            title="messages"
+          >
             <Icon name="bubble" />
             {unread > 0 && (
-              <i className="badge" aria-label={`${unread} unread`}>
-                {unread}
+              <i className="unread-dot" aria-hidden="true">
+                {unread > 9 ? "9+" : unread}
               </i>
             )}
-          </Link>
-          <Link className={`nav-ico ${path === "/me" ? "active" : ""}`} href="/me" aria-label="my shop" title="my shop">
-            <Icon name="store" />
-          </Link>
-          <Link className={`nav-ico ${path === "/cart" ? "active" : ""}`} href="/cart" aria-label="my shopping cart" title="my shopping cart">
-            <Icon name="cart" />
           </Link>
           <Link className={`pill-sell ${path.startsWith("/sell") ? "active" : ""}`} href="/sell">
             sell
           </Link>
-          {me ? <ProfileMenu me={me} active={path === "/profile"} /> : (
+          {me ? (
+            <ShopMenu me={me} active={path === "/me" || path === "/cart" || path === "/profile"} />
+          ) : (
             <Link className="nav-signin" href="/login">
               sign in
             </Link>
           )}
         </div>
       </div>
+      <div className="searchrow">
+        <form className="navsearch" role="search" action="/browse">
+          <Icon name="search" />
+          <input
+            type="search"
+            name="q"
+            key={path === "/browse" ? (params.get("q") ?? "") : ""}
+            defaultValue={path === "/browse" ? (params.get("q") ?? "") : ""}
+            placeholder='search everything: try "blue sweater"'
+            aria-label="search listings"
+          />
+          <button className="navsearch-go">search</button>
+        </form>
+      </div>
     </header>
   );
 }
 
-/* the initials circle: your profile, or sign out */
-function ProfileMenu({ me, active }: { me: NavPerson; active: boolean }) {
+/* the store button: everything that's yours, in one menu */
+function ShopMenu({ me, active }: { me: NavPerson; active: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -118,13 +131,21 @@ function ProfileMenu({ me, active }: { me: NavPerson; active: boolean }) {
   }, [open]);
   return (
     <div className="me-menu" ref={ref}>
-      <button className={`me-link ${active ? "active" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-label="your account" onClick={() => setOpen(!open)}>
+      <button className={`shop-btn ${active ? "active" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-label="my shop and account" onClick={() => setOpen(!open)}>
+        <Icon name="store" />
         <Avatar person={me} size={30} />
+        <Icon name="down" />
       </button>
       {open && (
         <div className="me-panel" role="menu">
+          <Link role="menuitem" href="/me" onClick={() => setOpen(false)}>
+            <Icon name="store" /> my shop <small>what I&rsquo;m selling</small>
+          </Link>
+          <Link role="menuitem" href="/cart" onClick={() => setOpen(false)}>
+            <Icon name="cart" /> my cart <small>what I&rsquo;m buying</small>
+          </Link>
           <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}>
-            profile
+            <Icon name="pencil" /> account settings
           </Link>
           <form action="/api/auth/logout" method="post">
             <button role="menuitem" type="submit">

@@ -4,10 +4,13 @@ import {
   blankSizing,
   cleanSizing,
   defaultSystem,
+  deptsFromParam,
   facetOptions,
   filtersFromParams,
   guessCategory,
   inDept,
+  inDepts,
+  keywordMatch,
   sizeFacet,
   sizeLabel,
   sizeRank,
@@ -26,7 +29,34 @@ const L = (o: Partial<Browsable>): Browsable => ({
   createdAt: "2026-10-01T00:00:00Z",
   ...o,
 });
-const F = (o: Partial<Filters> = {}): Filters => ({ size: [], brand: [], price: [], condition: [], occasion: [], color: [], sort: "recency", ...o });
+const F = (o: Partial<Filters> = {}): Filters => ({ size: [], brand: [], condition: [], occasion: [], color: [], sort: "recency", pmin: null, pmax: null, ...o });
+
+describe("gender is multi-select", () => {
+  it("none picked shows everything", () => expect(inDepts({ section: "clothing", dept: "men's" }, [])).toBe(true));
+  it("women + men shows both, and unisex", () => {
+    for (const dept of ["women's", "men's", "unisex"]) expect(inDepts({ section: "clothing", dept }, ["women's", "men's"])).toBe(true);
+  });
+  it("unisex alone hides women's and men's apparel", () => {
+    expect(inDepts({ section: "clothing", dept: "women's" }, ["unisex"])).toBe(false);
+    expect(inDepts({ section: "clothing", dept: "unisex" }, ["unisex"])).toBe(true);
+  });
+  it("non-apparel ignores gender", () => expect(inDepts({ section: "dorm", dept: "misc" }, ["men's"])).toBe(true));
+  it("reads ?dept= in catalog order, dropping junk", () => {
+    expect(deptsFromParam(["men's", "bogus", "women's"])).toEqual(["women's", "men's"]);
+    expect(deptsFromParam("unisex")).toEqual(["unisex"]);
+    expect(deptsFromParam(undefined)).toEqual([]);
+  });
+});
+
+describe("keyword search", () => {
+  it("every word must appear, in any order", () => {
+    expect(keywordMatch("sweater, blue cable knit", "blue sweater")).toBe(true);
+    expect(keywordMatch("blue jeans", "blue sweater")).toBe(false);
+  });
+  it("a plural finds the singular", () => expect(keywordMatch("navy blue sweater", "blue sweaters")).toBe(true));
+  it("short words keep their s", () => expect(keywordMatch("bus pass", "bus")).toBe(true));
+  it("an empty query matches nothing", () => expect(keywordMatch("anything", "  ")).toBe(false));
+});
 
 describe("inDept (wireframe rule)", () => {
   it("non-apparel shows in every department", () => expect(inDept({ section: "dorm", dept: "misc" }, "men's")).toBe(true));
@@ -86,19 +116,23 @@ describe("filters + sort", () => {
   it("each facet narrows, values within a facet OR together", () => {
     expect(applyFilters(list, F({ brand: ["levi's"] }))).toHaveLength(2);
     expect(applyFilters(list, F({ size: ["small", "28"] }))).toHaveLength(2);
-    expect(applyFilters(list, F({ price: ["u15", "50+"] })).map((l) => l.priceCents)).toEqual([1000, 6000]);
     expect(applyFilters(list, F({ brand: ["levi's"], occasion: ["formals"] }))).toHaveLength(1);
+  });
+  it("price range keeps both ends, in whole dollars", () => {
+    expect(applyFilters(list, F({ pmin: 10, pmax: 35 })).map((l) => l.priceCents)).toEqual([1000, 3500]);
+    expect(applyFilters(list, F({ pmin: 36 })).map((l) => l.priceCents)).toEqual([6000]);
+    expect(applyFilters(list, F({ pmax: 9 }))).toEqual([]);
   });
   it("sorts newest first by default, or by price", () => {
     expect(sortList(list, "recency").map((l) => l.priceCents)).toEqual([1000, 6000, 3500]);
     expect(sortList(list, "price-asc").map((l) => l.priceCents)).toEqual([1000, 3500, 6000]);
     expect(sortList(list, "price-desc").map((l) => l.priceCents)).toEqual([6000, 3500, 1000]);
+    expect(sortList(list, "oldest").map((l) => l.priceCents)).toEqual([3500, 6000, 1000]);
   });
   it("only offers a facet when there's a choice", () => {
     const opts = facetOptions([L({ brand: "x" }), L({ brand: "x", sizeFacet: "small" })], F());
     expect(opts.brand).toBeUndefined();
     expect(opts.size).toEqual(["small", "medium"]);
-    expect(opts.price).toHaveLength(4);
     expect(opts.condition).toBeUndefined();
   });
   it("keeps a facet that's already picked even with one value", () => {
@@ -108,6 +142,16 @@ describe("filters + sort", () => {
     expect(filtersFromParams({ size: ["small", "medium"], brand: "levi's", sort: "bogus" })).toEqual(
       F({ size: ["small", "medium"], brand: ["levi's"] }),
     );
+  });
+  it("reads a price range, swapping a backwards one and ignoring junk", () => {
+    expect(filtersFromParams({ pmin: "20", pmax: "50" })).toMatchObject({ pmin: 20, pmax: 50 });
+    expect(filtersFromParams({ pmin: "50", pmax: "20" })).toMatchObject({ pmin: 20, pmax: 50 });
+    expect(filtersFromParams({ pmin: "abc", pmax: "-4" })).toMatchObject({ pmin: null, pmax: null });
+    expect(filtersFromParams({ pmin: "0" })).toMatchObject({ pmin: 0, pmax: null });
+  });
+  it("accepts best match and oldest as sorts", () => {
+    expect(filtersFromParams({ sort: "relevance" }).sort).toBe("relevance");
+    expect(filtersFromParams({ sort: "oldest" }).sort).toBe("oldest");
   });
 });
 

@@ -4,7 +4,8 @@
    npm run import -- --backfill-contacts reads contact details for sales imported before we kept them.
    npm run import -- --rematch-photos matches photos to items on multi-item slides imported before we did.
    npm run import -- --resort re-judges section and department (women's/men's) for unclaimed imported items.
-   npm run import -- --place pins sales whose pickup spot names a building on the map. */
+   npm run import -- --place pins sales whose pickup spot names a building on the map.
+   npm run import -- --embed indexes every listing photo that photo search hasn't seen yet. */
 process.loadEnvFile(".env.local");
 const base = process.env.APP_URL ?? "http://localhost:3000";
 const i = process.argv.indexOf("--days");
@@ -16,6 +17,8 @@ const query = process.argv.includes("--backfill-contacts")
       ? "?backfill=categories"
       : process.argv.includes("--place")
         ? "?backfill=places"
+      : process.argv.includes("--embed")
+        ? "?backfill=embeddings"
     : i > 0
       ? `?days=${Number(process.argv[i + 1])}`
       : "";

@@ -16,11 +16,18 @@
   --line-2:#F1F0ED;
   --ph:#F4F0EB;
   --ph-2:#E4E0D8;
-  --tiger:#FF7B00; /* the brand orange (tried before: blue #0015FF, red #FF3800) */
-  --tiger-bright:#FF7B00;
-  --tiger-hover:rgba(255,123,0,.85); /* card hover: the orange at 85% */
+  /* the brand orange, darkened in the feedback round: #FF7B00 was 2.6:1 on
+     the paper, too faint to read; #B34E00 is 5.2:1 (WCAG AA for text) */
+  --tiger:#B34E00;
+  --tiger-bright:#D25E00;
+  --tiger-hover:rgba(179,78,0,.85);
   --tiger-ink:#FFFFFF;
-  --tiger-soft:#FFF0E0;
+  --tiger-soft:#FBEBDD;
+  /* the logo's blue, used more widely since the feedback round: item names,
+     what's selected, the SELL button (8:1 on the paper) */
+  --blue:#0015FF;
+  --blue-soft:#E9EBFF;
+  --unread:#E5251B;
   --tag:#F9E959;
   --hold:#B07A12;
   --good:#3F7D52;

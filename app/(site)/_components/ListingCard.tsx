@@ -24,8 +24,9 @@ export function cardDetail(l: Pick<CardListing, "size" | "condition">): string {
   return size;
 }
 
-/* dollars as the tag shows them: 5, 100, 12.50 */
-export const tagAmount = (cents: number) => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
+/* dollars as the tag shows them, always with cents: 5.00, 100.00, 12.50
+   (feedback round: "2 significant digits at the end", like a store tag) */
+export const tagAmount = (cents: number) => (cents / 100).toFixed(2);
 
 /* The yellow ticket: a small $ and the amount in the price font. */
 export function PriceTag({ cents, size = "md" }: { cents: number; size?: "md" | "lg" }) {
@@ -37,10 +38,12 @@ export function PriceTag({ cents, size = "md" }: { cents: number; size?: "md" | 
   );
 }
 
-/* The dePAWp card: the photo on a warm grey tile, then the name in orange,
+/* The dePAWp card: the photo on a warm grey tile, then the name in blue,
    a grey detail line (size - condition), and the price tag on the right.
-   With `actions`, hovering turns it orange and offers MAKE OFFER and the
-   cart. The whole card is one link; the buttons sit above it. */
+   With `actions`, hovering outlines the card in blue and swaps the name and
+   price for MAKE OFFER and the cart; the photo stays as it is (the feedback
+   wanted to keep seeing the item, not a solid orange card). The whole card
+   is one link; the buttons sit above it. */
 export function ListingCard({
   listing: l,
   badge,

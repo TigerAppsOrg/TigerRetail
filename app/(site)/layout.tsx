@@ -13,7 +13,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <div className="site-shell">
       <div className="wf nav-holder">
         {/* reads the session (signed in or not), so the nav streams in */}
-        <Suspense fallback={<div className="nav" style={{ height: 128 }} />}>
+        <Suspense fallback={<div className="nav" style={{ height: 136 }} />}>
           <NavWithViewer />
         </Suspense>
       </div>

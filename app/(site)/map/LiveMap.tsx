@@ -9,12 +9,13 @@ const CampusMap = dynamic(() => import("@/components/campus-map/CampusMap"), {
   loading: () => <p style={{ padding: 20 }}>Loading Princeton&rsquo;s campus map…</p>,
 });
 
-export function LiveMap({ sellers, listings }: { sellers: Seller[]; listings: Listing[] }) {
+export function LiveMap({ sellers, listings, filtersOutside = false }: { sellers: Seller[]; listings: Listing[]; filtersOutside?: boolean }) {
   const router = useRouter();
   return (
     <CampusMap
       sellers={sellers}
       listings={listings}
+      filtersOutside={filtersOutside}
       onOpenListing={(l) => router.push(`/listings/${l.id}`)}
       // seller pages are a later slice; their listings are one click away on the map already
       onOpenSeller={(sel) => {
