@@ -16,7 +16,7 @@ export const MARKER = {
 };
 
 const FRAME = { x: 6, y: 12, size: 58, r: 12, border: 3 };
-const TIGER = "#BB4C19";
+const TIGER = "#FF3800";
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadImage(url: string) {

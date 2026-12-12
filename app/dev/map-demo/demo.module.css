@@ -17,7 +17,7 @@
   font-style: italic;
   font-weight: 700;
   font-size: 26px;
-  color: #bb4c19;
+  color: #ff3800;
   line-height: 1;
 }
 .tag {
@@ -42,7 +42,7 @@
 }
 .stress input {
   width: 180px;
-  accent-color: #bb4c19;
+  accent-color: #ff3800;
 }
 .stress output {
   min-width: 92px;

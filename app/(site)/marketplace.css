@@ -16,11 +16,11 @@
   --line-2:#F1F0ED;
   --ph:#F4F0EB;
   --ph-2:#E4E0D8;
-  /* the brand orange, darkened in the feedback round: #FF7B00 was 2.6:1 on
-     the paper, too faint to read; #B34E00 is 5.2:1 (WCAG AA for text) */
-  --tiger:#B34E00;
+  /* the brand orange: #FF3800 (was #B34E00, 5.2:1). #FF3800 is about 3.5:1 on
+     the paper: AA for large text and UI outlines, below AA for body text */
+  --tiger:#FF3800;
   --tiger-bright:#D25E00;
-  --tiger-hover:rgba(179,78,0,.85);
+  --tiger-hover:rgba(255,56,0,.85);
   --tiger-ink:#FFFFFF;
   --tiger-soft:#FBEBDD;
   /* the logo's blue, used more widely since the feedback round: item names,
