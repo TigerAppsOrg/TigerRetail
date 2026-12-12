@@ -226,7 +226,7 @@ export function useCampusView(
       l.overlay.add(
         new Graphic({
           geometry: new Point({ longitude: selected.lon, latitude: selected.lat }),
-          symbol: { type: "simple-marker", style: "circle", size: 40, color: [0, 0, 0, 0], outline: { color: "#BB4C19", width: 3 } },
+          symbol: { type: "simple-marker", style: "circle", size: 40, color: [0, 0, 0, 0], outline: { color: "#FF3800", width: 3 } },
         }),
       );
     }
@@ -242,7 +242,7 @@ export function useCampusView(
       new Graphic({ geometry: walkingRoute.path, symbol: { type: "simple-line", color: "white", width: 9, cap: "round", join: "round" } }),
       new Graphic({
         geometry: walkingRoute.path,
-        symbol: { type: "simple-line", color: "#BB4C19", width: 5, cap: "round", join: "round" },
+        symbol: { type: "simple-line", color: "#FF3800", width: 5, cap: "round", join: "round" },
       }),
     ]);
   }, [walkingRoute, state.ready]);
